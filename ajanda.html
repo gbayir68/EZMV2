@@ -18,28 +18,29 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 3%;
         }
 
         .box {
-            width: 100%;
+            width: 92%;
             max-width: 760px;
             background: #13131c;
             border: 2px solid rgba(255, 208, 0, 0.28);
             border-radius: 24px;
-            padding: 24px;
+            padding: 3.5%;
             box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
         }
 
         .lock-screen {
             text-align: center;
-            padding: 18px 8px;
+            padding: 2% 1%;
         }
 
         .lock-screen img {
-            width: 110px;
-            height: 146px;
-            object-fit: cover;
+            width: 22%;
+            min-width: 95px;
+            height: auto;
+            object-fit: contain;
             border-radius: 14px;
             margin: 0 auto 14px auto;
             display: block;
@@ -213,10 +214,12 @@
         }
 
         .qr-preview img {
-            width: 190px;
-            height: 190px;
+            width: 30%;
+            min-width: 140px;
+            height: auto;
+            object-fit: contain;
             background: #fff;
-            padding: 10px;
+            padding: 8px;
             border-radius: 14px;
         }
 
@@ -320,7 +323,6 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-        // İstersen şifreyi buradan değiştirebilirsin:
         const PASSCODE = "1990";
 
         const firebaseConfig = {
