@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMRAH'LA ZAMAN MAKİNESİ — KAREKOD EKRANI</title>
+    <link rel="icon" href="forgithub.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Montserrat:wght@600;800;900&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            background:
+                radial-gradient(circle at 18% 25%, rgba(255, 208, 0, 0.14), transparent 42%),
+                radial-gradient(circle at 82% 72%, rgba(229, 57, 53, 0.22), transparent 48%),
+                linear-gradient(135deg, #07050b 0%, #170609 52%, #050509 100%);
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 24px;
+        }
+
+        .board {
+            width: 90vw;
+            height: 86vh;
+            display: grid;
+            grid-template-columns: minmax(260px, 38%) 1fr;
+            gap: clamp(22px, 3.5vw, 48px);
+            align-items: center;
+            background: rgba(12, 11, 18, 0.92);
+            border: 3px solid rgba(255, 208, 0, 0.42);
+            border-radius: 34px;
+            padding: clamp(20px, 3vw, 38px);
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.92), 0 0 60px rgba(255, 208, 0, 0.12);
+        }
+
+        .poster-side {
+            width: 100%;
+            height: 100%;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            background: #120708;
+        }
+
+        .poster-side img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .qr-side {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+            padding: 8px 12px;
+        }
+
+        .fun-badge {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(0.85rem, 1.5vw, 1.2rem);
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #ffd000;
+            background: rgba(255, 208, 0, 0.12);
+            border: 2px solid rgba(255, 208, 0, 0.4);
+            padding: 10px 22px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            animation: wiggleBadge 2.8s ease-in-out infinite;
+        }
+
+        @keyframes wiggleBadge {
+            0%, 100% { transform: rotate(-1.5deg) scale(1); }
+            50% { transform: rotate(1.5deg) scale(1.03); }
+        }
+
+        .qr-stage {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .qr-frame {
+            background: #ffffff;
+            padding: clamp(14px, 2vw, 24px);
+            border-radius: 28px;
+            border: 5px solid #ffd000;
+            box-shadow:
+                0 0 0 6px rgba(229, 57, 53, 0.55),
+                0 22px 60px rgba(0, 0, 0, 0.85),
+                0 0 55px rgba(255, 208, 0, 0.35);
+            animation: floatQr 3.4s ease-in-out infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes floatQr {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-10px) scale(1.02); }
+        }
+
+        .qr-frame img {
+            width: min(36vh, 34vw);
+            height: min(36vh, 34vw);
+            min-width: 210px;
+            min-height: 210px;
+            max-width: 440px;
+            max-height: 440px;
+            display: block;
+        }
+
+        .cta-headline {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.3rem, 2.6vw, 2.5rem);
+            font-weight: 900;
+            color: #00ff6a;
+            text-shadow: 0 0 24px rgba(0, 255, 106, 0.4);
+            letter-spacing: 1.5px;
+        }
+
+        .cta-sub {
+            font-size: clamp(0.88rem, 1.3vw, 1.15rem);
+            color: #d6d2e4;
+            font-weight: 600;
+        }
+
+        @media (max-width: 860px) {
+            body {
+                height: auto;
+                min-height: 100vh;
+                overflow: auto;
+            }
+            .board {
+                width: 100%;
+                height: auto;
+                grid-template-columns: 1fr;
+            }
+            .poster-side {
+                max-height: 260px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="board">
+        <div class="poster-side">
+            <img src="forgithub.png" alt="Emrah'la Zaman Makinesi">
+        </div>
+
+        <div class="qr-side">
+            <div class="fun-badge">90'LAR ZAMAN TÜNELİ AÇIK</div>
+
+            <div class="qr-stage">
+                <div class="qr-frame">
+                    <img id="bigQrImg" alt="Tarih Seçme Karekodu">
+                </div>
+                <div class="cta-headline">OKUT VE TARİHE ATLA!</div>
+                <div class="cta-sub">Telefonunun kamerasını okut, "Tarihe Git"e bas</div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAD-hUt58-Iu9_SXCDFgYhxGFB3wfrelUw",
+            authDomain: "ezmv2-278c3.firebaseapp.com",
+            databaseURL: "https://ezmv2-278c3-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "ezmv2-278c3",
+            storageBucket: "ezmv2-278c3.firebasestorage.app",
+            messagingSenderId: "456434178795",
+            appId: "1:456434178795:web:2690fb0b1e7e587985bcae",
+            measurementId: "G-HQ8JJ7WNV3"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const qrRef = ref(db, "ezmv2/qrDisplay");
+
+        const fallbackGuestUrl = new URL("index.html", new URL("./", window.location.href).href).href;
+
+        function setQrCode(targetUrl) {
+            const cleanUrl = (targetUrl || "").trim() || fallbackGuestUrl;
+            document.getElementById("bigQrImg").src =
+                `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=14&data=${encodeURIComponent(cleanUrl)}`;
+        }
+
+        setQrCode(fallbackGuestUrl);
+
+        onValue(qrRef, (snap) => {
+            const data = snap.val();
+            if (data && data.url) {
+                setQrCode(data.url);
+            }
+        });
+    </script>
+</body>
+</html>
