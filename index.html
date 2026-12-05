@@ -14,52 +14,57 @@
         body {
             min-height: 100dvh;
             background:
-                radial-gradient(circle at 50% 12%, rgba(255, 208, 0, 0.14), transparent 45%),
-                radial-gradient(circle at 50% 85%, rgba(229, 57, 53, 0.2), transparent 50%),
-                linear-gradient(180deg, #160608 0%, #09060c 55%, #030306 100%);
+                radial-gradient(circle at 50% 10%, rgba(255, 208, 0, 0.14), transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(229, 57, 53, 0.2), transparent 50%),
+                linear-gradient(180deg, #170608 0%, #09060c 55%, #030306 100%);
             color: #ffffff;
             font-family: 'Montserrat', sans-serif;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 4%;
+            padding: 12px;
         }
 
         .mobile-stage {
             width: 100%;
-            max-width: 430px;
-            background: rgba(13, 11, 18, 0.94);
+            max-width: 440px;
+            min-height: calc(100dvh - 24px);
+            background: rgba(13, 11, 18, 0.95);
             border: 2px solid rgba(255, 208, 0, 0.35);
-            border-radius: 28px;
-            padding: 5% 4.5%;
+            border-radius: 26px;
+            padding: 18px 16px;
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: space-between;
             gap: 14px;
             box-shadow: 0 24px 65px rgba(0, 0, 0, 0.9);
         }
 
         .poster-wrap {
-            width: 68%;
-            max-height: 44dvh;
+            width: 100%;
+            flex: 1;
+            min-height: 220px;
+            max-height: 48dvh;
             display: flex;
             align-items: center;
             justify-content: center;
             border-radius: 18px;
             overflow: hidden;
-            border: 2px solid rgba(255, 208, 0, 0.28);
+            border: 2px solid rgba(255, 208, 0, 0.25);
             background: #100608;
-            padding: 2%;
+            padding: 8px;
             box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75);
         }
 
         .poster-wrap img {
-            width: 100%;
-            height: 100%;
-            max-height: 41dvh;
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
             object-fit: contain;
             display: block;
-            border-radius: 12px;
+            border-radius: 10px;
         }
 
         .title-block {
@@ -69,46 +74,47 @@
 
         .title {
             font-family: 'Orbitron', sans-serif;
-            font-size: clamp(1.15rem, 5vw, 1.5rem);
+            font-size: clamp(1.05rem, 4.8vw, 1.45rem);
             font-weight: 900;
             color: #ffd000;
-            letter-spacing: 1px;
-            line-height: 1.2;
-            text-shadow: 0 0 18px rgba(255, 208, 0, 0.25);
+            letter-spacing: 0.8px;
+            line-height: 1.25;
         }
 
         .subtitle {
-            font-size: clamp(0.82rem, 3.6vw, 0.96rem);
+            font-size: clamp(0.82rem, 3.6vw, 0.95rem);
             color: #d6d1e3;
-            margin-top: 5px;
+            margin-top: 4px;
             font-weight: 600;
         }
 
         .go-btn {
             width: 100%;
+            min-height: 58px;
             background: linear-gradient(180deg, #ff4444 0%, #c61c1c 100%);
             color: #ffffff;
             border: 2px solid rgba(255, 220, 120, 0.35);
-            border-radius: 999px;
-            padding: 17px 20px;
+            border-radius: 16px;
+            padding: 15px 16px;
             font-family: 'Orbitron', sans-serif;
-            font-size: clamp(1.1rem, 4.8vw, 1.35rem);
+            font-size: clamp(1rem, 4.4vw, 1.25rem);
             font-weight: 900;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.2px;
+            white-space: nowrap;
             cursor: pointer;
-            box-shadow: 0 7px 0 #690909, 0 14px 28px rgba(255, 50, 50, 0.35);
+            box-shadow: 0 6px 0 #690909, 0 12px 24px rgba(255, 50, 50, 0.32);
             transition: transform 0.12s ease, opacity 0.2s ease;
             touch-action: manipulation;
         }
 
         .go-btn:active:not(:disabled) {
-            transform: translateY(4px);
+            transform: translateY(3px);
             box-shadow: 0 3px 0 #690909;
         }
 
         .go-btn:disabled {
             background: #252532;
-            color: #84849c;
+            color: #9696b0;
             border-color: rgba(255, 255, 255, 0.08);
             box-shadow: 0 3px 0 #12121a;
             cursor: not-allowed;
@@ -117,18 +123,20 @@
         .status-box {
             width: 100%;
             background: #08070c;
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 18px;
-            padding: 13px 14px;
-            min-height: 82px;
+            padding: 14px 12px;
+            min-height: 92px;
             display: flex;
             flex-direction: column;
+            align-items: center;
             justify-content: center;
             text-align: center;
+            overflow: hidden;
         }
 
         .status-msg {
-            font-size: clamp(0.84rem, 3.6vw, 0.96rem);
+            font-size: clamp(0.82rem, 3.5vw, 0.92rem);
             color: #ffd000;
             line-height: 1.35;
             font-weight: 600;
@@ -136,24 +144,27 @@
 
         .result-date {
             font-family: 'Orbitron', sans-serif;
-            font-size: clamp(1.15rem, 4.8vw, 1.45rem);
+            font-size: clamp(1.1rem, 4.8vw, 1.55rem);
             font-weight: 900;
             color: #ffffff;
-            margin-top: 5px;
+            margin-top: 6px;
+            max-width: 100%;
+            line-height: 1.2;
         }
 
         .result-day {
             font-family: 'Orbitron', sans-serif;
-            font-size: clamp(1rem, 4.2vw, 1.25rem);
+            font-size: clamp(0.95rem, 4.2vw, 1.25rem);
             font-weight: 800;
             color: #00ff6a;
-            margin-top: 3px;
+            margin-top: 4px;
         }
 
         .range-note {
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             color: #8d879e;
             letter-spacing: 0.8px;
+            text-align: center;
         }
     </style>
 </head>
