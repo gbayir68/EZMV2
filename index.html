@@ -12,52 +12,46 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            min-height: 100dvh;
+            min-height: 100vh;
             background:
-                radial-gradient(circle at 50% 10%, rgba(255, 208, 0, 0.14), transparent 45%),
-                radial-gradient(circle at 50% 90%, rgba(229, 57, 53, 0.2), transparent 50%),
-                linear-gradient(180deg, #170608 0%, #09060c 55%, #030306 100%);
+                radial-gradient(circle at 50% 10%, rgba(255, 208, 0, 0.15), transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(229, 57, 53, 0.22), transparent 50%),
+                linear-gradient(180deg, #180608 0%, #09060c 55%, #030306 100%);
             color: #ffffff;
             font-family: 'Montserrat', sans-serif;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 12px;
+            padding: 16px;
         }
 
-        .mobile-stage {
-            width: 100%;
-            max-width: 440px;
-            min-height: calc(100dvh - 24px);
-            background: rgba(13, 11, 18, 0.95);
-            border: 2px solid rgba(255, 208, 0, 0.35);
+        .phone-panel {
+            width: 360px;
+            max-width: 100%;
+            background: #110f17;
+            border: 2px solid rgba(255, 208, 0, 0.42);
             border-radius: 26px;
-            padding: 18px 16px;
+            padding: 18px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: space-between;
             gap: 14px;
-            box-shadow: 0 24px 65px rgba(0, 0, 0, 0.9);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.9);
         }
 
-        .poster-wrap {
+        .poster-frame {
             width: 100%;
-            flex: 1;
-            min-height: 220px;
-            max-height: 48dvh;
+            height: 310px;
+            background: #0b0507;
+            border: 2px solid rgba(255, 208, 0, 0.28);
+            border-radius: 18px;
+            padding: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 18px;
-            overflow: hidden;
-            border: 2px solid rgba(255, 208, 0, 0.25);
-            background: #100608;
-            padding: 8px;
-            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75);
         }
 
-        .poster-wrap img {
+        .poster-frame img {
             max-width: 100%;
             max-height: 100%;
             width: auto;
@@ -67,125 +61,122 @@
             border-radius: 10px;
         }
 
-        .title-block {
-            text-align: center;
+        .header-texts {
             width: 100%;
+            text-align: center;
         }
 
-        .title {
+        .show-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: clamp(1.05rem, 4.8vw, 1.45rem);
+            font-size: 17px;
             font-weight: 900;
             color: #ffd000;
-            letter-spacing: 0.8px;
-            line-height: 1.25;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
         }
 
-        .subtitle {
-            font-size: clamp(0.82rem, 3.6vw, 0.95rem);
-            color: #d6d1e3;
+        .show-sub {
+            font-size: 13px;
+            color: #d8d3e6;
             margin-top: 4px;
             font-weight: 600;
+            white-space: nowrap;
         }
 
         .go-btn {
             width: 100%;
-            min-height: 58px;
-            background: linear-gradient(180deg, #ff4444 0%, #c61c1c 100%);
+            height: 58px;
+            background: linear-gradient(180deg, #ff3b3b 0%, #c41414 100%);
             color: #ffffff;
-            border: 2px solid rgba(255, 220, 120, 0.35);
+            border: 2px solid #ffe07d;
             border-radius: 16px;
-            padding: 15px 16px;
             font-family: 'Orbitron', sans-serif;
-            font-size: clamp(1rem, 4.4vw, 1.25rem);
+            font-size: 19px;
             font-weight: 900;
-            letter-spacing: 1.2px;
+            letter-spacing: 1.5px;
             white-space: nowrap;
             cursor: pointer;
-            box-shadow: 0 6px 0 #690909, 0 12px 24px rgba(255, 50, 50, 0.32);
-            transition: transform 0.12s ease, opacity 0.2s ease;
-            touch-action: manipulation;
+            box-shadow: 0 6px 0 #660707, 0 12px 24px rgba(255, 40, 40, 0.35);
+            transition: transform 0.1s ease;
         }
 
         .go-btn:active:not(:disabled) {
             transform: translateY(3px);
-            box-shadow: 0 3px 0 #690909;
+            box-shadow: 0 3px 0 #660707;
         }
 
         .go-btn:disabled {
-            background: #252532;
-            color: #9696b0;
-            border-color: rgba(255, 255, 255, 0.08);
-            box-shadow: 0 3px 0 #12121a;
+            background: #2b2938;
+            color: #9b98b2;
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow: 0 3px 0 #15141d;
             cursor: not-allowed;
         }
 
-        .status-box {
+        .info-box {
             width: 100%;
+            min-height: 88px;
             background: #08070c;
             border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 18px;
-            padding: 14px 12px;
-            min-height: 92px;
+            border-radius: 16px;
+            padding: 12px 10px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            overflow: hidden;
+            gap: 4px;
         }
 
-        .status-msg {
-            font-size: clamp(0.82rem, 3.5vw, 0.92rem);
+        .info-note {
+            font-size: 12px;
             color: #ffd000;
-            line-height: 1.35;
             font-weight: 600;
+            white-space: nowrap;
         }
 
-        .result-date {
+        .info-date {
             font-family: 'Orbitron', sans-serif;
-            font-size: clamp(1.1rem, 4.8vw, 1.55rem);
+            font-size: 20px;
             font-weight: 900;
             color: #ffffff;
-            margin-top: 6px;
-            max-width: 100%;
-            line-height: 1.2;
+            white-space: nowrap;
         }
 
-        .result-day {
+        .info-day {
             font-family: 'Orbitron', sans-serif;
-            font-size: clamp(0.95rem, 4.2vw, 1.25rem);
+            font-size: 17px;
             font-weight: 800;
             color: #00ff6a;
-            margin-top: 4px;
+            white-space: nowrap;
         }
 
-        .range-note {
-            font-size: 0.72rem;
-            color: #8d879e;
-            letter-spacing: 0.8px;
-            text-align: center;
+        .period-tag {
+            font-size: 12px;
+            color: #8f89a3;
+            letter-spacing: 1px;
+            white-space: nowrap;
         }
     </style>
 </head>
 <body>
-    <div class="mobile-stage">
-        <div class="poster-wrap">
+    <div class="phone-panel">
+        <div class="poster-frame">
             <img src="forgithub.png" alt="Emrah'la Zaman Makinesi">
         </div>
 
-        <div class="title-block">
-            <div class="title">EMRAH'LA ZAMAN MAKİNESİ</div>
-            <div class="subtitle">Zaman tünelini tetiklemek için butona bas</div>
+        <div class="header-texts">
+            <div class="show-title">EMRAH'LA ZAMAN MAKİNESİ</div>
+            <div class="show-sub">90'lar zamanını açmak için butona bas</div>
         </div>
 
         <button id="goBtn" class="go-btn" disabled>TARİHE GİT</button>
 
-        <div id="statusBox" class="status-box">
-            <div id="statusMsg" class="status-msg">Bağlantı kuruluyor...</div>
+        <div id="statusBox" class="info-box">
+            <div id="statusMsg" class="info-note">Bağlantı kuruluyor...</div>
         </div>
 
-        <div class="range-note">1 OCAK 1990 – 31 ARALIK 1999</div>
+        <div class="period-tag">01.01.1990 – 31.12.1999</div>
     </div>
 
     <script type="module">
@@ -262,7 +253,7 @@
 
             if (isTriggering) {
                 btn.disabled = true;
-                statusBox.innerHTML = `<div class="status-msg">Zaman koordinatı kilitleniyor...</div>`;
+                statusBox.innerHTML = `<div class="info-note">Tarih kilitleniyor...</div>`;
                 return;
             }
 
@@ -270,13 +261,13 @@
                 const info = formatTurkishDate(currentState.activeDate);
                 btn.disabled = true;
                 statusBox.innerHTML = `
-                    <div class="status-msg">Şu an sahnedeki tarih kilitli. Yeni izin bekleniyor.</div>
-                    <div class="result-date">${info.dateText}</div>
-                    <div class="result-day">${info.dayText}</div>
+                    <div class="info-note">Sahnedeki tarih kilitli</div>
+                    <div class="info-date">${info.dateText}</div>
+                    <div class="info-day">${info.dayText}</div>
                 `;
             } else {
                 btn.disabled = false;
-                statusBox.innerHTML = `<div class="status-msg">Hazır! Zaman makinesini tetiklemek için butona basın.</div>`;
+                statusBox.innerHTML = `<div class="info-note">Hazır • Tarih seçmek için bas</div>`;
             }
         }
 
