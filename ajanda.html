@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMRAH'LA ZAMAN MAKİNESİ — AJANDA & LİNKLER</title>
+    <link rel="icon" href="forgithub.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;600;700&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #25090b 0%, #09090e 60%, #030305 100%);
+            color: #f5f5fa;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .box {
+            width: 100%;
+            max-width: 760px;
+            background: #13131c;
+            border: 2px solid rgba(255, 208, 0, 0.28);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+        }
+
+        .lock-screen {
+            text-align: center;
+            padding: 18px 8px;
+        }
+
+        .lock-screen img {
+            width: 110px;
+            height: 146px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin: 0 auto 14px auto;
+            display: block;
+            border: 2px solid rgba(255, 208, 0, 0.4);
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.25rem;
+            color: #ffd000;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .sub {
+            font-size: 0.88rem;
+            color: #a4a4ba;
+            margin-bottom: 18px;
+        }
+
+        .pass-row {
+            display: flex;
+            gap: 10px;
+            max-width: 380px;
+            margin: 0 auto;
+        }
+
+        input[type="password"], input[type="text"] {
+            flex: 1;
+            background: #09090e;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.95rem;
+        }
+
+        button {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 12px 18px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.12s ease, opacity 0.2s ease;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-gold {
+            background: #ffd000;
+            color: #111;
+        }
+
+        .btn-red {
+            background: #e53935;
+            color: #fff;
+        }
+
+        .btn-green {
+            background: #00c853;
+            color: #05140a;
+        }
+
+        .btn-dark {
+            background: #232334;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .err {
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 18px;
+        }
+
+        .links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .link-card {
+            background: #0b0b11;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .link-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: #ffd000;
+        }
+
+        .link-desc {
+            font-size: 0.8rem;
+            color: #a5a5bc;
+            line-height: 1.4;
+        }
+
+        .link-btn {
+            display: inline-block;
+            text-align: center;
+            text-decoration: none;
+            background: #252538;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 10px 12px;
+            border-radius: 10px;
+        }
+
+        .qr-box {
+            background: #0b0b11;
+            border: 1px solid rgba(255, 208, 0, 0.25);
+            border-radius: 18px;
+            padding: 18px;
+        }
+
+        .qr-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .qr-controls input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .qr-preview {
+            margin-top: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            background: #13131d;
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .qr-preview img {
+            width: 190px;
+            height: 190px;
+            background: #fff;
+            padding: 10px;
+            border-radius: 14px;
+        }
+
+        .qr-meta {
+            max-width: 340px;
+            font-size: 0.84rem;
+            color: #c7c7dc;
+            line-height: 1.5;
+        }
+
+        .qr-url {
+            color: #00e676;
+            word-break: break-all;
+            font-family: monospace;
+            margin-top: 6px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div id="lockScreen" class="lock-screen">
+            <img src="forgithub.png" alt="Emrah'la Zaman Makinesi">
+            <h1>SAHNE AJANDASI • ŞİFRELİ GİRİŞ</h1>
+            <div class="sub">Linklere ve karekod paneline erişmek için şifreyi girin</div>
+            <div class="pass-row">
+                <input type="password" id="passInput" placeholder="Şifre (örn: 1990)" autocomplete="off">
+                <button id="unlockBtn" class="btn-gold">AÇ</button>
+            </div>
+            <div id="errMsg" class="err"></div>
+        </div>
+
+        <div id="panel" class="panel">
+            <div class="top-bar">
+                <div>
+                    <h1>EZMV2 • AJANDA & KONTROL LİNKLERİ</h1>
+                    <div class="sub" style="margin-bottom:0;">Unutmamak için tüm sahne ekranları tek yerde</div>
+                </div>
+                <button id="lockBtn" class="btn-dark">KİLİTLE</button>
+            </div>
+
+            <div class="links-grid">
+                <div class="link-card">
+                    <div>
+                        <div class="link-name">1. TARİH SEÇME (QR HEDEFİ)</div>
+                        <div class="link-desc">Seyircinin telefonunda açılan "Tarihe Git" ekranı.</div>
+                    </div>
+                    <a id="lnkGuest" href="index.html" target="_blank" class="link-btn">İzleyici Sayfasını Aç</a>
+                </div>
+
+                <div class="link-card">
+                    <div>
+                        <div class="link-name">2. SAHNE EKRANI (%85)</div>
+                        <div class="link-desc">Tarih ve haftanın gününün yansıtıldığı büyük sahne ekranı.</div>
+                    </div>
+                    <a id="lnkScreen" href="screen.html" target="_blank" class="link-btn">Sahne Ekranını Aç</a>
+                </div>
+
+                <div class="link-card">
+                    <div>
+                        <div class="link-name">3. KONTROL KONSOLU</div>
+                        <div class="link-desc">Mod seçimi, tarih listesi ve Serbest Bırak kilidi.</div>
+                    </div>
+                    <a id="lnkConsole" href="console.html" target="_blank" class="link-btn">Konsolu Aç</a>
+                </div>
+
+                <div class="link-card">
+                    <div>
+                        <div class="link-name">4. KAREKOD EKRANI</div>
+                        <div class="link-desc">Sol afiş, sağ kocaman ve eğlenceli karekod ekranı.</div>
+                    </div>
+                    <a id="lnkQrScreen" href="qr-screen.html" target="_blank" class="link-btn">Karekod Ekranını Aç</a>
+                </div>
+            </div>
+
+            <div class="qr-box">
+                <div class="link-name">TARİH SEÇME SAYFASI İÇİN KAREKOD OLUŞTUR</div>
+                <div class="sub" style="margin-bottom:0; margin-top:4px;">
+                    Butona bastığında tarih seçme sayfasının karekodunu üretir ve ekrana yansıtmak üzere hazırlar.
+                </div>
+
+                <div class="qr-controls">
+                    <input type="text" id="targetUrlInput" placeholder="https://gbayir68.github.io/EZMV2/">
+                    <button id="makeQrBtn" class="btn-red">KAREKOD OLUŞTUR</button>
+                    <button id="mirrorQrBtn" class="btn-green">EKRANA YANSIT (QR EKRANI)</button>
+                </div>
+
+                <div class="qr-preview">
+                    <img id="qrImg" alt="Oluşturulan Karekod">
+                    <div class="qr-meta">
+                        <div><strong>Hedef Sayfa:</strong> Tarih Seçme Ekranı</div>
+                        <div id="qrUrlText" class="qr-url"></div>
+                        <div id="qrFeedback" style="color:#ffd000; margin-top:8px; font-size:0.8rem;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+        // İstersen şifreyi buradan değiştirebilirsin:
+        const PASSCODE = "1990";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAD-hUt58-Iu9_SXCDFgYhxGFB3wfrelUw",
+            authDomain: "ezmv2-278c3.firebaseapp.com",
+            databaseURL: "https://ezmv2-278c3-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "ezmv2-278c3",
+            storageBucket: "ezmv2-278c3.firebasestorage.app",
+            messagingSenderId: "456434178795",
+            appId: "1:456434178795:web:2690fb0b1e7e587985bcae",
+            measurementId: "G-HQ8JJ7WNV3"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const qrRef = ref(db, "ezmv2/qrDisplay");
+
+        const baseDir = new URL("./", window.location.href).href;
+        const defaultGuestUrl = new URL("index.html", baseDir).href;
+
+        document.getElementById("lnkGuest").href = new URL("index.html", baseDir).href;
+        document.getElementById("lnkScreen").href = new URL("screen.html", baseDir).href;
+        document.getElementById("lnkConsole").href = new URL("console.html", baseDir).href;
+        document.getElementById("lnkQrScreen").href = new URL("qr-screen.html", baseDir).href;
+
+        const urlInput = document.getElementById("targetUrlInput");
+        urlInput.value = defaultGuestUrl;
+
+        function buildQrImageUrl(targetUrl) {
+            return `https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=12&data=${encodeURIComponent(targetUrl)}`;
+        }
+
+        function renderQrPreview(targetUrl) {
+            const cleanUrl = (targetUrl || "").trim() || defaultGuestUrl;
+            document.getElementById("qrImg").src = buildQrImageUrl(cleanUrl);
+            document.getElementById("qrUrlText").innerText = cleanUrl;
+        }
+
+        function unlock() {
+            const val = document.getElementById("passInput").value.trim();
+            if (val === PASSCODE) {
+                sessionStorage.setItem("ezmv2_ajanda_auth", "1");
+                document.getElementById("lockScreen").style.display = "none";
+                document.getElementById("panel").classList.add("active");
+                renderQrPreview(urlInput.value);
+            } else {
+                document.getElementById("errMsg").innerText = "Şifre hatalı.";
+            }
+        }
+
+        document.getElementById("unlockBtn").addEventListener("click", unlock);
+        document.getElementById("passInput").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") unlock();
+        });
+
+        document.getElementById("lockBtn").addEventListener("click", () => {
+            sessionStorage.removeItem("ezmv2_ajanda_auth");
+            document.getElementById("passInput").value = "";
+            document.getElementById("panel").classList.remove("active");
+            document.getElementById("lockScreen").style.display = "block";
+        });
+
+        document.getElementById("makeQrBtn").addEventListener("click", () => {
+            renderQrPreview(urlInput.value);
+            document.getElementById("qrFeedback").innerText = "Karekod oluşturuldu.";
+        });
+
+        document.getElementById("mirrorQrBtn").addEventListener("click", async () => {
+            const cleanUrl = urlInput.value.trim() || defaultGuestUrl;
+            renderQrPreview(cleanUrl);
+            await set(qrRef, {
+                url: cleanUrl,
+                updatedAt: Date.now()
+            });
+            document.getElementById("qrFeedback").innerText = "Karekod sahne QR ekranına yansıtıldı!";
+        });
+
+        if (sessionStorage.getItem("ezmv2_ajanda_auth") === "1") {
+            document.getElementById("lockScreen").style.display = "none";
+            document.getElementById("panel").classList.add("active");
+            renderQrPreview(urlInput.value);
+        }
+    </script>
+</body>
+</html>
