@@ -124,7 +124,7 @@ textarea { min-height: 150px; margin: 8px 0 10px; }
       <div class="onizle"><iframe title="Sahne ekranı önizlemesi" tabindex="-1"></iframe></div>
       <button class="birak" id="birak">SERBEST BIRAK</button>
       <h2>Kendin bir tarih gönder</h2>
-      <div class="satir"><input id="elle" inputmode="numeric" placeholder="12.10.1995" aria-label="Gönderilecek tarih"><button class="ana" id="elleGonder">Sahneye gönder</button></div>
+      <div class="satir"><input id="elle" inputmode="numeric" autocomplete="off" placeholder="12101995" aria-label="Gönderilecek tarih"><button class="ana" id="elleGonder">Sahneye gönder</button></div>
       <h2>Listeden sıradaki</h2>
       <div class="satir" style="align-items:center"><span id="siradaki" class="tarih" style="flex:1"></span><button id="siradakiGonder">Sahneye gönder</button></div>
     </section>
@@ -132,12 +132,12 @@ textarea { min-height: 150px; margin: 8px 0 10px; }
     <section id="b-tarihler" hidden>
       <h1>Tarihler</h1>
       <p class="alt" id="listeOzet"></p>
-      <form class="satir" id="ekleForm"><input id="ekle" inputmode="numeric" placeholder="12.10.1995" aria-label="Eklenecek tarih"><button class="ana">Ekle</button></form>
+      <form class="satir" id="ekleForm"><input id="ekle" inputmode="numeric" autocomplete="off" placeholder="12101995" aria-label="Eklenecek tarih"><button class="ana">Ekle</button></form>
       <h2 style="display:flex;align-items:center;justify-content:space-between">Liste <button id="basa">Başa sar</button></h2>
       <ul id="liste"></ul>
       <details>
         <summary>Toplu düzenle</summary>
-        <p class="alt" style="margin:0">Her satıra bir tarih yaz: 12.10.1995</p>
+        <p class="alt" style="margin:0">Her satıra bir tarih yaz. Yalnızca rakam da olur: 12101995</p>
         <textarea id="toplu" aria-label="Tarih listesi"></textarea>
         <button id="topluKaydet">Listeyi kaydet</button>
       </details>
@@ -179,7 +179,7 @@ textarea { min-height: 150px; margin: 8px 0 10px; }
 <div id="mesaj" role="status"></div>
 
 <script type="module">
-import { depoAc, tarihOku, kilitle, serbest, seyirciAdresi, DEMO } from "./ortak.js";
+import { depoAc, tarihOku, tarihKutusu, kilitle, serbest, seyirciAdresi, DEMO } from "./ortak.js";
 import qrcode from "./karekod.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -253,7 +253,7 @@ function ciz() {
       dugme("↓", "Aşağı taşı", () => tasi(i, i + 1), { disabled: i === n - 1 }),
       dugme("Sil", "Listeden sil", () => sil(i))));
   }) : [el("li", { className: "bos", style: "display:block", textContent: "Liste boş." })]));
-  if (document.activeElement !== $("toplu")) $("toplu").value = ayar.tarihler.map((d) => d.split("-").reverse().join(".")).join("\n");
+  if (document.activeElement !== $("toplu")) $("toplu").value = ayar.tarihler.map((d) => tarihOku(d).uzun).join("\n");
 
   $("acik").checked = ayar.seyirciAcik;
   document.querySelectorAll("[name=mod]").forEach((r) => { r.checked = r.value === ayar.mod; });
@@ -269,7 +269,9 @@ function sil(i) {
   const l = ayar.tarihler.filter((_, k) => k !== i), s = siraNo();
   listeYaz(l, l.length ? (i < s ? s - 1 : s) % l.length : 0, "Silindi");
 }
-const HATA = "Tarihi 12.10.1995 gibi yaz. 1990–1999 arası olmalı.";
+const HATA = "Gün, ay, yıl sırasıyla yaz: 12101995. 1990–1999 arası olmalı.";
+tarihKutusu($("elle")); tarihKutusu($("ekle"));
+$("toplu").onblur = () => { $("toplu").value = $("toplu").value.split("\n").map((x) => tarihOku(x)?.uzun || x).join("\n"); };
 
 $("birak").onclick = $("seritBirak").onclick = birak;
 $("elleGonder").onclick = async () => { const t = tarihOku($("elle").value); if (!t) return mesaj(HATA, true); if (await gonder(t.iso)) $("elle").value = ""; };

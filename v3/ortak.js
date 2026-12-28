@@ -20,14 +20,20 @@ export const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz"
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 const iki = (n) => String(n).padStart(2, "0");
 
-/** "1995-10-12" veya "12.10.1995" → {iso, gun, ay, yil, haftaGunu, uzun}; geçersizse null */
+const sade = (x) => x.toLocaleLowerCase("tr").replace(/[çğıöşü]/g, (h) => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" })[h]);
+/** "Ekim", "ekim", "eki", "agustos" → 1–12; bulunamazsa 0 */
+const ayNo = (x) => (x.length < 3 ? 0 : AYLAR.findIndex((ad) => sade(ad).startsWith(sade(x))) + 1);
+
+/** 12101995, 121095, 12.10.1995, 12 10 95, "12 Ekim 1995", 1995-10-12 → {iso, gun, ay, yil, haftaGunu, uzun}; geçersizse null */
 export function tarihOku(metin) {
   if (typeof metin !== "string") return null;
   const t = metin.trim();
   let y, a, g, m;
   if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t))) [y, a, g] = m.slice(1).map(Number);
-  else if ((m = /^(\d{1,2})[./\- ](\d{1,2})[./\- ](\d{4})$/.exec(t))) [g, a, y] = m.slice(1).map(Number);
+  else if ((m = /^(\d{2})(\d{2})(\d{4}|\d{2})$/.exec(t) || /^(\d{1,2})[^\da-zçğıöşü]+(\d{1,2})[^\da-zçğıöşü]+(\d{4}|\d{2})$/i.exec(t))) [g, a, y] = m.slice(1).map(Number);
+  else if ((m = /^(\d{1,2})[\s./-]*([a-zçğıöşüİ]+)[\s./-]*(\d{4}|\d{2})$/i.exec(t))) { g = +m[1]; a = ayNo(m[2]); y = +m[3]; if (!a) return null; }
   else return null;
+  if (y < 100) y += 1900;
   if (y < 1990 || y > 1999) return null;
   const d = new Date(Date.UTC(y, a - 1, g));
   if (d.getUTCMonth() !== a - 1 || d.getUTCDate() !== g) return null;
@@ -35,6 +41,56 @@ export function tarihOku(metin) {
     iso: `${y}-${iki(a)}-${iki(g)}`, gun: String(g), ay: AYLAR[a - 1], yil: String(y),
     haftaGunu: GUNLER[d.getUTCDay()], uzun: `${g} ${AYLAR[a - 1]} ${y}`
   };
+}
+
+/**
+ * Tarih kutusu: rakam yazıldıkça gün, ay adı ve yıla çevirir. 12101995 → "12 Ekim 1995", 4798 → "4 Temmuz 1998".
+ * Nokta ve bölü yazılsa da olur. Harfle yazmaya başlanırsa karışmaz.
+ */
+export function tarihKutusu(kutu) {
+  let once = ""; // GGAAYYYY rakamları
+  const goster = (r) => {
+    const g = r.slice(0, 2), a = r.slice(2, 4), y = r.slice(4);
+    if (g.length < 2) return g;
+    return a.length < 2 ? `${g} ${a}` : `${Number(g)} ${AYLAR[a - 1]} ${y}`;
+  };
+  // Sırayla ekler; olamayacak rakamı (45. gün, 13. ay, 2005) almaz.
+  const ekle = (r, h) => {
+    const n = r.length, x = r + h;
+    if (n === 0) return h > "3" ? "0" + h : x;
+    if (n === 1) return +x >= 1 && +x <= 31 ? x : r;
+    if (n === 2) return h > "1" ? r + "0" + h : x;
+    if (n === 3) return +x.slice(2) >= 1 && +x.slice(2) <= 12 ? x : r;
+    if (n === 4 && h === "9") return r + "199";
+    return n < 8 && ("199".startsWith(x.slice(4)) || n === 7) ? x : r;
+  };
+  kutu.addEventListener("input", (e) => {
+    const v = kutu.value;
+    if (!v.trim()) { once = ""; return; }
+    let r;
+    if (/^delete/.test(e.inputType || "") && once) {
+      r = once.slice(0, -1);
+      if (r.length === 1 && r === "0") r = "";              // kendiliğinden eklenen sıfırlar da gitsin
+      if (r.length === 3 && r[2] === "0") r = r.slice(0, 2);
+    } else {
+      const m = /^\s*(\d{1,2})\s*([^\d\s./-]+)\s*(\d*)\D*$/.exec(v), a = m && AYLAR.indexOf(m[2]) + 1;
+      if (m && !a) { once = ""; return; }                    // elle ay adı yazılıyor
+      const t = tarihOku(v);
+      if (t) r = t.iso.slice(8) + t.iso.slice(5, 7) + t.iso.slice(0, 4);
+      else {
+        r = "";
+        for (const h of (a ? iki(m[1]) + iki(a) + m[3] : v)) {
+          if (/\d/.test(h)) r = ekle(r, h);
+          else if (/[./-]/.test(h) && (r === "1" || r === "2" || r === "3")) r = "0" + r;
+          else if (/[./-]/.test(h) && r.length === 3 && r[2] === "1") r = r.slice(0, 2) + "01";
+          else if (/[^\s./-]/.test(h)) { once = ""; return; }
+        }
+      }
+    }
+    once = r;
+    kutu.value = goster(r);
+    kutu.setSelectionRange(kutu.value.length, kutu.value.length);
+  });
 }
 
 export function rastgeleTarih() {
