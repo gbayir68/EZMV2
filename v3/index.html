@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMRAH'LA ZAMAN MAKİNESİ</title>
+    <meta name="theme-color" content="#180608">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Zaman Makinesi">
+    <link rel="manifest" href="uygulama.webmanifest">
+    <link rel="apple-touch-icon" href="ikon.png">
+    <link rel="icon" href="ikon.png">
+    <link rel="stylesheet" href="font.css">
+    <style>
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 50% 10%, rgba(255, 208, 0, 0.15), transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(229, 57, 53, 0.22), transparent 50%),
+                linear-gradient(180deg, #180608 0%, #09060c 55%, #030306 100%);
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .phone-panel {
+            width: 360px;
+            max-width: 100%;
+            background: #110f17;
+            border: 2px solid rgba(255, 208, 0, 0.42);
+            border-radius: 26px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.9);
+        }
+
+        .poster-frame {
+            width: 100%;
+            height: 270px;
+            background: #0b0507;
+            border: 2px solid rgba(255, 208, 0, 0.28);
+            border-radius: 18px;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .poster-frame img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 10px;
+        }
+
+        .header-texts {
+            width: 100%;
+            text-align: center;
+        }
+
+        .show-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 17px;
+            font-weight: 900;
+            color: #ffd000;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .show-sub {
+            font-size: 13px;
+            color: #d8d3e6;
+            margin-top: 4px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .go-btn {
+            width: 100%;
+            height: 58px;
+            background: linear-gradient(180deg, #ff3b3b 0%, #c41414 100%);
+            color: #ffffff;
+            border: 2px solid #ffe07d;
+            border-radius: 16px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 19px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            white-space: nowrap;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #660707, 0 12px 24px rgba(255, 40, 40, 0.35);
+            transition: transform 0.1s ease;
+        }
+
+        .go-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #660707;
+        }
+
+        .go-btn:disabled {
+            background: #2b2938;
+            color: #9b98b2;
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow: 0 3px 0 #15141d;
+            cursor: not-allowed;
+        }
+
+        .info-box {
+            width: 100%;
+            min-height: 112px;
+            background: #08070c;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 12px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 8px;
+        }
+
+        .info-note {
+            font-size: 12px;
+            color: #ffd000;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .slot-row {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 62px 1fr 86px;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .slot-reel {
+            background: #14111d;
+            border: 1px solid rgba(255, 208, 0, 0.35);
+            border-radius: 10px;
+            padding: 7px 4px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            font-weight: 900;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.75);
+        }
+
+        .slot-reel.donuyor {
+            color: #ffd000;
+            border-color: rgba(255, 208, 0, 0.75);
+            text-shadow: 0 0 8px rgba(255, 208, 0, 0.45);
+        }
+
+        .slot-reel.durdu {
+            color: #ffffff;
+            border-color: rgba(0, 255, 106, 0.55);
+        }
+
+        .info-day {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 900;
+            color: #00ff6a;
+            white-space: nowrap;
+            min-height: 22px;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            text-shadow: 0 0 16px rgba(0, 255, 106, 0.4);
+        }
+
+        .info-day.gorunur {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .period-tag {
+            font-size: 12px;
+            color: #8f89a3;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+    
+        .info-note.uyari { color: #ff8a80; white-space: normal; }
+        .tekrar { background: none; border: 1px solid rgba(255,208,0,.5); color: #ffd000; border-radius: 10px; padding: 9px 18px; font: 600 13px 'Montserrat', sans-serif; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="phone-panel">
+        <div class="poster-frame"><img src="afis.jpg" alt="Emrah'la Zaman Makinesi"></div>
+        <div class="header-texts">
+            <div class="show-title">EMRAH'LA ZAMAN MAKİNESİ</div>
+            <div class="show-sub">90'lar zamanını açmak için butona bas</div>
+        </div>
+        <button id="git" class="go-btn" disabled>TARİHE GİT</button>
+        <div id="kutu" class="info-box" aria-live="polite"><div class="info-note">Bağlantı kuruluyor...</div></div>
+        <div class="period-tag">01.01.1990 – 31.12.1999</div>
+    </div>
+    <script type="module">
+        import { depoAc, tarihOku, carkDondur } from "./ortak.js";
+
+        const git = document.getElementById("git"), kutu = document.getElementById("kutu");
+        let depo, durum, ayar, bagli = false, gecikti = false, hata = false, basildi = false, donuyor = false;
+        let gosterilen = null, durdur = null, ilk = true;
+        // Bağlantı 8 saniyede kurulmazsa ya da koparsa seyirciye söyle.
+        let sayac = setTimeout(() => { gecikti = true; ciz(); }, 8000);
+
+        function not(metin, uyari, tekrar) {
+            const d = document.createElement("div");
+            d.className = "info-note" + (uyari ? " uyari" : "");
+            d.textContent = metin;
+            kutu.replaceChildren(d);
+            if (tekrar) {
+                const b = document.createElement("button");
+                b.className = "tekrar"; b.textContent = "Tekrar dene"; b.onclick = () => location.reload();
+                kutu.append(b);
+            }
+        }
+
+        function tarihGoster(t, don) {
+            kutu.innerHTML = '<div class="info-note"></div><div class="slot-row"><div class="slot-reel"></div><div class="slot-reel"></div><div class="slot-reel"></div></div><div class="info-day"></div>';
+            const [ust, satir, gunEl] = kutu.children, [g, a, y] = satir.children;
+            if (don) {
+                donuyor = true;
+                ust.textContent = "Zaman makinesi dönüyor...";
+                durdur = carkDondur({ gun: g, ay: a, yil: y, haftaGunu: gunEl }, t, () => { donuyor = false; ust.textContent = "Sahnedeki tarih kilitli"; });
+            } else {
+                ust.textContent = "Sahnedeki tarih kilitli";
+                [[g, t.gun], [a, t.ay], [y, t.yil]].forEach(([e, v]) => { e.textContent = v; e.classList.add("durdu"); });
+                gunEl.textContent = t.haftaGunu; gunEl.classList.add("gorunur");
+            }
+        }
+
+        function ciz() {
+            const t = durum && durum.kilitli ? tarihOku(durum.tarih) : null;
+            const kimlik = t ? (durum.no || "") + t.iso : null;
+            git.disabled = true;
+            if (t) {
+                basildi = false;
+                if (gosterilen !== kimlik) {
+                    if (durdur) durdur();
+                    gosterilen = kimlik;
+                    tarihGoster(t, !ilk);
+                }
+            } else {
+                if (durdur) { durdur(); durdur = null; }
+                donuyor = false; gosterilen = null;
+                if (hata) not("Şu an bağlanılamıyor. Biraz sonra tekrar dene.", true, true);
+                else if (!bagli) gecikti ? not("İnternet bağlantısı yok. Bağlantını kontrol et.", true, true) : not("Bağlantı kuruluyor...");
+                else if (!durum || !ayar) not("Bağlantı kuruluyor...");
+                else if (basildi) not("Tarih kilitleniyor...");
+                else if (!ayar.seyirciAcik) not("Zaman makinesi birazdan açılacak");
+                else { git.disabled = false; not("Hazır • Tarih seçmek için bas"); }
+            }
+            if (durum) ilk = false;
+        }
+
+        git.onclick = async () => {
+            if (git.disabled) return;
+            basildi = true; ciz();
+            try { await depo.sec(ayar); } catch (e) { console.error(e); hata = !durum.kilitli; }
+            basildi = false;
+            if (!donuyor) ciz();
+        };
+
+        const kotu = (e) => { console.error(e); hata = true; ciz(); };
+        depoAc().then((d) => {
+            depo = d;
+            d.baglantiIzle((b) => {
+                bagli = b; clearTimeout(sayac);
+                if (b) gecikti = false; else sayac = setTimeout(() => { gecikti = true; ciz(); }, 8000);
+                ciz();
+            });
+            d.ayarIzle((a) => { ayar = a; ciz(); }, kotu);
+            d.durumIzle((x) => { durum = x; ciz(); }, kotu);
+        }).catch((e) => { console.error(e); gecikti = true; ciz(); });
+    </script>
+</body>
+</html>

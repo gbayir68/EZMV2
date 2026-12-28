@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMRAH'LA ZAMAN MAKİNESİ — SAHNE EKRANI</title>
+<link rel="icon" href="ikon.png">
+<link rel="stylesheet" href="font.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+/* Bütün ölçüler --b birimine bağlı: 16:9 perdede de, daha dar ekranda da taşmaz. */
+:root { --b: min(1vw, 1.7778vh); }
+body { width: 100vw; height: 100vh; overflow: hidden; color: #fff; font-family: 'Roboto', sans-serif;
+  background: radial-gradient(circle at 70% 30%, #2b0909 0%, #0d0508 55%, #000 100%); }
+.sahne { height: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: calc(var(--b) * 4); padding: calc(var(--b) * 2.5) calc(var(--b) * 3); }
+.afis { aspect-ratio: 896/1184; height: min(100vh - var(--b) * 5, 52vw); border-radius: calc(var(--b) * 1.2); box-shadow: 0 0 calc(var(--b) * 5) rgba(0,0,0,.8); }
+.alan { text-align: center; min-width: 0; }
+.gorunum { display: none; }
+.gorunum.acik { display: block; animation: gel .5s ease both; }
+@keyframes gel { from { opacity: 0; transform: scale(.96); } }
+
+.karekod { width: calc(var(--b) * 31); height: calc(var(--b) * 31); margin: 0 auto calc(var(--b) * 2.2); background: #fff; padding: calc(var(--b) * 1.2); border-radius: calc(var(--b) * 1.6); border: calc(var(--b) * .45) solid #ffd000; }
+.karekod svg { width: 100%; height: 100%; display: block; }
+.cagri { font-weight: 900; font-size: calc(var(--b) * 4.4); color: #ffd000; line-height: 1.15; }
+.aciklama { font-weight: 500; font-size: calc(var(--b) * 2.1); color: #e4deea; margin-top: calc(var(--b) * .8); }
+
+.carklar { display: flex; justify-content: center; align-items: baseline; gap: calc(var(--b) * 1.6); font-weight: 900; font-size: calc(var(--b) * 8.2); line-height: 1.1; white-space: nowrap; text-shadow: 0 0 calc(var(--b) * 2.5) rgba(255,208,0,.28); }
+.donuyor { color: #ffd000; }
+.haftagunu { font-weight: 700; font-size: calc(var(--b) * 6); color: #00ff66; min-height: 1.2em; margin-top: calc(var(--b) * 1.5); opacity: 0; transform: scale(.85); transition: opacity .3s ease, transform .3s ease; text-shadow: 0 0 calc(var(--b) * 2) rgba(0,255,102,.35); }
+.haftagunu.gorunur { opacity: 1; transform: none; }
+
+.yalniz .sahne { grid-template-columns: 1fr; justify-items: center; }
+.yalniz .alan { display: none; }
+
+#tam { position: fixed; right: 14px; bottom: 14px; padding: 9px 14px; border-radius: 9px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.55); color: #fff; font: 500 14px 'Roboto', sans-serif; cursor: pointer; transition: opacity .3s; }
+.sakin { cursor: none; }
+.sakin #tam, .onizleme #tam { opacity: 0; pointer-events: none; }
+#kopuk { position: fixed; left: 14px; bottom: 14px; width: 10px; height: 10px; border-radius: 50%; background: #ff5252; display: none; }
+</style>
+</head>
+<body>
+<div class="sahne">
+  <img class="afis" src="afis.jpg" alt="Emrah'la Zaman Makinesi">
+  <div class="alan">
+    <div class="gorunum" id="gKarekod">
+      <div class="karekod" id="kod"></div>
+      <div class="cagri">OKUT VE TARİHE ATLA!</div>
+      <div class="aciklama">Telefonunun kamerasını tut, "Tarihe Git"e bas</div>
+    </div>
+    <div class="gorunum" id="gBekle"><div class="cagri">ZAMAN MAKİNESİ HAZIR</div></div>
+    <div class="gorunum" id="gTarih">
+      <div class="carklar"><span id="gun"></span><span id="ay"></span><span id="yil"></span></div>
+      <div class="haftagunu" id="haftagunu"></div>
+    </div>
+  </div>
+</div>
+<button id="tam">Tam ekran</button>
+<div id="kopuk"></div>
+<script type="module">
+import { depoAc, tarihOku, carkDondur, seyirciAdresi } from "./ortak.js";
+import qrcode from "./karekod.mjs";
+
+const $ = (id) => document.getElementById(id);
+const onizleme = new URLSearchParams(location.search).has("onizleme");
+document.body.classList.toggle("onizleme", onizleme);
+
+const q = qrcode(0, "M");
+q.addData(seyirciAdresi()); q.make();
+$("kod").innerHTML = q.createSvgTag({ scalable: true, margin: 2 });
+
+let durum, ayar, gosterilen = null, durdur = null, ilk = true;
+
+function ac(id) {
+  document.querySelectorAll(".gorunum").forEach((e) => e.classList.toggle("acik", e.id === id));
+}
+
+function ciz() {
+  if (!durum || !ayar) return;
+  document.body.classList.toggle("yalniz", ayar.sahne === "afis");
+  const t = durum.kilitli ? tarihOku(durum.tarih) : null;
+  if (t && (ayar.sahne === "otomatik" || ayar.sahne === "karekodsuz")) {
+    const kimlik = (durum.no || "") + t.iso;
+    if (gosterilen !== kimlik) {
+      if (durdur) durdur();
+      gosterilen = kimlik;
+      const el = { gun: $("gun"), ay: $("ay"), yil: $("yil"), haftaGunu: $("haftagunu") };
+      el.gun.className = el.ay.className = el.yil.className = "";
+      el.haftaGunu.classList.remove("gorunur"); el.haftaGunu.textContent = "";
+      if (ilk) { // sayfa yenilendiyse dönmeden doğrudan göster
+        $("gun").textContent = t.gun; $("ay").textContent = t.ay; $("yil").textContent = t.yil;
+        el.haftaGunu.textContent = t.haftaGunu; el.haftaGunu.classList.add("gorunur");
+      } else durdur = carkDondur(el, t);
+    }
+    ac("gTarih");
+  } else {
+    if (durdur) { durdur(); durdur = null; }
+    gosterilen = null;
+    ac(ayar.sahne === "karekodsuz" ? "gBekle" : "gKarekod");
+  }
+  ilk = false;
+}
+
+depoAc().then((d) => {
+  d.ayarIzle((a) => { ayar = a; ciz(); }, console.error);
+  d.durumIzle((x) => { durum = x; ciz(); }, console.error);
+  // Bağlantı koparsa ekrandaki görüntü kalır; köşede yalnızca küçük bir kırmızı nokta yanar.
+  let s;
+  d.baglantiIzle((b) => { clearTimeout(s); if (b) $("kopuk").style.display = "none"; else s = setTimeout(() => { $("kopuk").style.display = "block"; }, 5000); });
+}).catch((e) => { console.error(e); $("kopuk").style.display = "block"; ac("gKarekod"); });
+
+if (!onizleme) {
+  let s;
+  const uyan = () => { document.body.classList.remove("sakin"); clearTimeout(s); s = setTimeout(() => document.body.classList.add("sakin"), 3000); };
+  addEventListener("mousemove", uyan); uyan();
+  const tamEkran = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+  $("tam").onclick = tamEkran;
+  addEventListener("keydown", (e) => { if (e.key === "f" || e.key === "F") tamEkran(); });
+  document.addEventListener("fullscreenchange", () => { $("tam").textContent = document.fullscreenElement ? "Tam ekrandan çık" : "Tam ekran"; });
+  // Gösteri sırasında ekran kararmasın.
+  const uyanik = () => { if (navigator.wakeLock && document.visibilityState === "visible") navigator.wakeLock.request("screen").catch(() => {}); };
+  document.addEventListener("visibilitychange", uyanik); uyanik();
+}
+</script>
+</body>
+</html>

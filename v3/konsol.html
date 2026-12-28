@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Konsol — Emrah'la Zaman Makinesi</title>
+<link rel="icon" href="ikon.png">
+<link rel="stylesheet" href="font.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --zemin: #0c0a0d; --yuzey: #18141a; --cizgi: #332b35; --yazi: #f5f1f3; --soluk: #b3a8b4; --sari: #ffd000; --kirmizi: #e53935; --yesil: #1fd46a; }
+body { min-height: 100vh; background: var(--zemin); color: var(--yazi); font: 400 16px/1.5 'Roboto', sans-serif; }
+[hidden] { display: none !important; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--cizgi); background: #251f28; border-radius: 10px; padding: 11px 16px; font-weight: 500; min-height: 46px; }
+button:hover { border-color: #5b4e5e; }
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 2px solid var(--sari); outline-offset: 2px; }
+input, textarea { width: 100%; background: #0c0a0d; border: 1px solid var(--cizgi); border-radius: 10px; padding: 11px 13px; min-height: 46px; color-scheme: dark; }
+.ana { background: var(--sari); border-color: var(--sari); color: #1a1400; font-weight: 700; }
+.birak { background: var(--yesil); border-color: var(--yesil); color: #03210f; font-weight: 900; font-size: 1.2rem; min-height: 68px; width: 100%; }
+
+/* giriş */
+#giris { max-width: 340px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+#giris img { width: 130px; margin: 0 auto 6px; border-radius: 10px; }
+
+/* yerleşim */
+#panel { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+nav { border-right: 1px solid var(--cizgi); padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }
+nav b { font-weight: 900; padding: 0 12px 16px; line-height: 1.25; }
+nav a { color: var(--soluk); text-decoration: none; padding: 12px; border-radius: 10px; font-weight: 500; }
+nav a:hover { color: var(--yazi); }
+nav a.secili { background: #2c242f; color: var(--sari); }
+#cikis { margin-top: auto; }
+main { padding: 24px 32px 48px; max-width: 900px; width: 100%; min-width: 0; }
+h1 { font-size: 1.7rem; font-weight: 900; margin-bottom: 4px; }
+h2 { font-size: 1.05rem; font-weight: 700; margin: 30px 0 10px; }
+.alt { color: var(--soluk); margin-bottom: 20px; }
+
+/* üst durum şeridi: her bölümde görünür */
+#serit { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: 12px; background: var(--yuzey); margin-bottom: 26px; }
+#serit .nokta { width: 11px; height: 11px; border-radius: 50%; background: var(--yesil); flex: none; }
+#serit.kilitli .nokta { background: var(--kirmizi); }
+#serit span:nth-child(2) { flex: 1; font-weight: 500; }
+#serit button { min-height: 40px; padding: 7px 14px; }
+#mesaj { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); background: #f5f1f3; color: #17131a; font-weight: 500; border-radius: 10px; padding: 11px 18px; opacity: 0; pointer-events: none; transition: .2s; z-index: 9; max-width: 90vw; }
+#mesaj.acik { opacity: 1; transform: translate(-50%, 0); }
+#mesaj.kotu { background: var(--kirmizi); color: #fff; }
+
+.onizle { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; border-radius: 12px; border: 1px solid var(--cizgi); background: #000; margin-bottom: 16px; }
+.onizle iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.satir { display: flex; gap: 10px; }
+.satir > input { flex: 1; min-width: 0; }
+
+/* seçenekler */
+.secenek { display: flex; gap: 14px; align-items: flex-start; padding: 15px 16px; border: 1px solid var(--cizgi); border-radius: 12px; margin-bottom: 10px; cursor: pointer; background: var(--yuzey); }
+.secenek:has(:checked) { border-color: var(--sari); }
+.secenek input { width: 20px; height: 20px; min-height: 0; flex: none; margin-top: 2px; accent-color: var(--sari); }
+.secenek strong { display: block; font-weight: 700; }
+.secenek small { color: var(--soluk); font-size: .92rem; }
+
+/* tarih listesi */
+#liste { list-style: none; border-top: 1px solid var(--cizgi); }
+#liste li { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--cizgi); }
+#liste .no { color: var(--soluk); text-align: right; font-variant-numeric: tabular-nums; }
+#liste .t { font-weight: 500; }
+#liste .t small { color: var(--soluk); margin-left: 6px; font-size: .92rem; }
+#liste .sirada { color: var(--sari); font-weight: 700; font-size: .85rem; margin-left: 8px; white-space: nowrap; }
+#liste .is { display: flex; gap: 6px; }
+#liste .is button { min-height: 42px; min-width: 42px; padding: 6px 10px; }
+.bos { color: var(--soluk); padding: 18px 0; }
+details { margin-top: 22px; }
+summary { cursor: pointer; padding: 8px 0; font-weight: 500; }
+textarea { min-height: 150px; margin: 8px 0 10px; }
+
+#kod { width: 230px; background: #fff; padding: 10px; border-radius: 12px; margin-bottom: 14px; }
+#kod svg { display: block; width: 100%; height: auto; }
+.link { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--cizgi); }
+.link a { color: var(--soluk); font-size: .9rem; word-break: break-all; }
+.link strong { display: block; }
+
+@media (max-width: 760px) {
+  #panel { display: block; }
+  nav { position: fixed; inset: auto 0 0 0; height: auto; z-index: 5; flex-direction: row; gap: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: #18141a; border: 0; border-top: 1px solid var(--cizgi); }
+  nav b, nav #cikis { display: none; }
+  nav a { flex: 1; text-align: center; padding: 12px 2px; font-size: .88rem; }
+  main { padding: 14px 16px 110px; }
+  #serit { position: sticky; top: 8px; z-index: 4; box-shadow: 0 8px 20px #0c0a0d; margin-bottom: 20px; }
+  #mesaj { bottom: 84px; }
+  #liste li { grid-template-columns: 24px 1fr; }
+  #liste .is { grid-column: 2; }
+  #liste .is .gonder { flex: 1; }
+}
+</style>
+</head>
+<body>
+<form id="giris" hidden>
+  <img src="afis.jpg" alt="">
+  <h1>Konsol</h1>
+  <input id="sifre" type="password" placeholder="Şifre" aria-label="Şifre" autocomplete="current-password" required>
+  <button class="ana">Giriş yap</button>
+  <p id="girisHata" role="alert" style="color:#ff8a80;min-height:3em"></p>
+</form>
+
+<div id="panel" hidden>
+  <nav>
+    <b>Emrah'la<br>Zaman Makinesi</b>
+    <a href="#canli">Canlı</a>
+    <a href="#tarihler">Tarihler</a>
+    <a href="#seyirci">Seyirci</a>
+    <a href="#sahne">Sahne</a>
+    <a href="#karekod">Karekod</a>
+    <button id="cikis">Çıkış yap</button>
+  </nav>
+  <main>
+    <div id="serit"><i class="nokta"></i><span id="seritYazi">Bağlanıyor...</span><button id="seritBirak" hidden>Serbest bırak</button></div>
+
+    <section id="b-canli">
+      <h1>Canlı</h1>
+      <p class="alt">Şu anda sahne ekranında görünen.</p>
+      <div class="onizle"><iframe title="Sahne ekranı önizlemesi" tabindex="-1"></iframe></div>
+      <button class="birak" id="birak">SERBEST BIRAK</button>
+      <h2>Kendin bir tarih gönder</h2>
+      <div class="satir"><input id="elle" inputmode="numeric" placeholder="12.10.1995" aria-label="Gönderilecek tarih"><button class="ana" id="elleGonder">Sahneye gönder</button></div>
+      <h2>Listeden sıradaki</h2>
+      <div class="satir" style="align-items:center"><span id="siradaki" style="flex:1"></span><button id="siradakiGonder">Sahneye gönder</button></div>
+    </section>
+
+    <section id="b-tarihler" hidden>
+      <h1>Tarihler</h1>
+      <p class="alt" id="listeOzet"></p>
+      <form class="satir" id="ekleForm"><input id="ekle" inputmode="numeric" placeholder="12.10.1995" aria-label="Eklenecek tarih"><button class="ana">Ekle</button></form>
+      <h2 style="display:flex;align-items:center;justify-content:space-between">Liste <button id="basa">Başa sar</button></h2>
+      <ul id="liste"></ul>
+      <details>
+        <summary>Toplu düzenle</summary>
+        <p class="alt" style="margin:0">Her satıra bir tarih yaz: 12.10.1995</p>
+        <textarea id="toplu" aria-label="Tarih listesi"></textarea>
+        <button id="topluKaydet">Listeyi kaydet</button>
+      </details>
+    </section>
+
+    <section id="b-seyirci" hidden>
+      <h1>Seyirci</h1>
+      <p class="alt">Telefondaki sayfanın nasıl davranacağı.</p>
+      <label class="secenek"><input type="checkbox" id="acik"><span><strong>Seyirci tarih seçebilsin</strong><small>Kapatınca telefonlarda "Zaman makinesi birazdan açılacak" yazar.</small></span></label>
+      <h2>"Tarihe Git"e basılınca</h2>
+      <label class="secenek"><input type="radio" name="mod" value="rastgele"><span><strong>Tamamen rastgele</strong><small>1990–1999 arasından herhangi bir gün gelir.</small></span></label>
+      <label class="secenek"><input type="radio" name="mod" value="liste"><span><strong>Listemden rastgele</strong><small>Tarihler bölümündeki listeden biri gelir.</small></span></label>
+      <label class="secenek"><input type="radio" name="mod" value="sira"><span><strong>Listemden sırayla</strong><small>Listeyi yukarıdan aşağı izler, bitince başa döner.</small></span></label>
+      <p id="modUyari" style="color:var(--sari)" hidden>Listen boş. Tarih ekleyene kadar rastgele tarih gelir.</p>
+    </section>
+
+    <section id="b-sahne" hidden>
+      <h1>Sahne</h1>
+      <p class="alt">Büyük ekranda ne görünsün?</p>
+      <label class="secenek"><input type="radio" name="sahne" value="otomatik"><span><strong>Otomatik</strong><small>Beklerken karekod, tarih seçilince tarih.</small></span></label>
+      <label class="secenek"><input type="radio" name="sahne" value="karekodsuz"><span><strong>Karekodsuz</strong><small>Beklerken "Zaman makinesi hazır" yazar, tarih seçilince tarih gelir.</small></span></label>
+      <label class="secenek"><input type="radio" name="sahne" value="karekod"><span><strong>Hep karekod</strong><small>Tarih seçilse de karekod kalır.</small></span></label>
+      <label class="secenek"><input type="radio" name="sahne" value="afis"><span><strong>Yalnızca afiş</strong><small>Gösteri öncesi ve arada.</small></span></label>
+      <h2>Önizleme</h2>
+      <div class="onizle"><iframe title="Sahne ekranı önizlemesi" tabindex="-1"></iframe></div>
+    </section>
+
+    <section id="b-karekod" hidden>
+      <h1>Karekod ve linkler</h1>
+      <p class="alt">Karekod seyirci sayfasını açar. Basılı malzemede de kullanabilirsin.</p>
+      <div id="kod"></div>
+      <button id="kodIndir">Karekodu indir</button>
+      <h2>Sayfalar</h2>
+      <div id="linkler"></div>
+      <button id="cikis2" style="margin-top:24px">Konsoldan çık</button>
+    </section>
+  </main>
+</div>
+<div id="mesaj" role="status"></div>
+
+<script type="module">
+import { depoAc, tarihOku, kilitle, serbest, seyirciAdresi, DEMO } from "./ortak.js";
+import qrcode from "./karekod.mjs";
+
+const $ = (id) => document.getElementById(id);
+const el = (ad, ozellik = {}, ...ic) => { const e = Object.assign(document.createElement(ad), ozellik); e.append(...ic); return e; };
+let depo, durum, ayar, bagli = false, mesajSayac;
+
+function mesaj(m, kotu) {
+  $("mesaj").textContent = m;
+  $("mesaj").className = "acik" + (kotu ? " kotu" : "");
+  clearTimeout(mesajSayac);
+  mesajSayac = setTimeout(() => { $("mesaj").className = kotu ? "kotu" : ""; }, kotu ? 5000 : 2200);
+}
+async function yaz(degisen, tamam) {
+  if (!bagli) { mesaj("Bağlantı yok, değişiklik gönderilmedi.", true); ciz(); return false; }
+  try { await depo.yaz(degisen); mesaj(tamam); return true; }
+  catch (e) { console.error(e); mesaj("Kaydedilemedi. Çıkış yapıp yeniden gir.", true); ciz(); return false; }
+}
+
+/* menü */
+const BOLUM = ["canli", "tarihler", "seyirci", "sahne", "karekod"];
+function git() {
+  const b = BOLUM.includes(location.hash.slice(1)) ? location.hash.slice(1) : "canli";
+  BOLUM.forEach((x) => { $("b-" + x).hidden = x !== b; });
+  document.querySelectorAll("nav a").forEach((a) => {
+    const s = a.hash === "#" + b;
+    a.classList.toggle("secili", s);
+    if (s) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  scrollTo(0, 0); olcekle();
+}
+addEventListener("hashchange", git);
+
+/* sahne önizlemesi gerçek sahne sayfasının küçültülmüş hâlidir */
+function olcekle() {
+  document.querySelectorAll(".onizle").forEach((k) => {
+    if (!k.clientWidth) return;
+    const f = k.firstElementChild;
+    if (!f.src) f.src = "sahne.html?onizleme=1" + (DEMO ? "&demo=1" : "");
+    f.style.transform = `scale(${k.clientWidth / 1280})`;
+  });
+}
+addEventListener("resize", olcekle);
+
+const siraNo = () => (ayar.tarihler.length ? durum.sira % ayar.tarihler.length : 0);
+
+function ciz() {
+  if (!durum || !ayar) return;
+  const t = durum.kilitli ? tarihOku(durum.tarih) : null;
+  $("serit").classList.toggle("kilitli", Boolean(t) || !bagli);
+  $("seritYazi").textContent = !bagli ? "Bağlantı yok" : t ? `Kilitli: ${t.uzun}, ${t.haftaGunu}` : ayar.seyirciAcik ? "Serbest, seyirci bekleniyor" : "Seyirciye kapalı";
+  $("seritBirak").hidden = !t || (location.hash || "#canli") === "#canli";
+  $("birak").disabled = !t;
+  $("birak").textContent = t ? "SERBEST BIRAK" : "ZATEN SERBEST";
+
+  const n = ayar.tarihler.length, s = siraNo();
+  const sirada = n ? tarihOku(ayar.tarihler[s]) : null;
+  $("siradaki").textContent = sirada ? `${sirada.uzun}, ${sirada.haftaGunu} (${s + 1}/${n})` : "Listen boş.";
+  $("siradakiGonder").disabled = !n;
+
+  $("listeOzet").textContent = n ? `${n} tarih var. Sırayla modunda yukarıdan aşağı gelirler.` : "Gösteride kullanmak istediğin tarihleri ekle.";
+  $("basa").hidden = !n;
+  $("liste").replaceChildren(...(n ? ayar.tarihler.map((iso, i) => {
+    const x = tarihOku(iso);
+    const ad = el("span", { className: "t" }, x.uzun, el("small", { textContent: x.haftaGunu }));
+    if (i === s) ad.append(el("span", { className: "sirada", textContent: "Sırada" }));
+    const dugme = (yazi, etiket, is, ek = {}) => { const b = el("button", { textContent: yazi, onclick: is, ...ek }); b.setAttribute("aria-label", `${x.uzun}: ${etiket}`); b.title = etiket; return b; };
+    return el("li", {}, el("span", { className: "no", textContent: i + 1 }), ad, el("span", { className: "is" },
+      dugme("Gönder", "Sahneye gönder", () => gonder(iso), { className: "gonder" }),
+      dugme("↑", "Yukarı taşı", () => tasi(i, i - 1), { disabled: i === 0 }),
+      dugme("↓", "Aşağı taşı", () => tasi(i, i + 1), { disabled: i === n - 1 }),
+      dugme("Sil", "Listeden sil", () => sil(i))));
+  }) : [el("li", { className: "bos", style: "display:block", textContent: "Liste boş." })]));
+  if (document.activeElement !== $("toplu")) $("toplu").value = ayar.tarihler.map((d) => d.split("-").reverse().join(".")).join("\n");
+
+  $("acik").checked = ayar.seyirciAcik;
+  document.querySelectorAll("[name=mod]").forEach((r) => { r.checked = r.value === ayar.mod; });
+  document.querySelectorAll("[name=sahne]").forEach((r) => { r.checked = r.value === ayar.sahne; });
+  $("modUyari").hidden = n > 0 || ayar.mod === "rastgele";
+}
+
+const gonder = (iso) => yaz(kilitle(iso), `${tarihOku(iso).uzun} sahnede`);
+const birak = () => yaz(serbest(), "Serbest bırakıldı");
+const listeYaz = (liste, sira, m) => yaz({ "ayar/tarihler": liste, "durum/sira": sira }, m);
+function tasi(i, j) { const l = [...ayar.tarihler]; [l[i], l[j]] = [l[j], l[i]]; listeYaz(l, siraNo(), "Sıra değişti"); }
+function sil(i) {
+  const l = ayar.tarihler.filter((_, k) => k !== i), s = siraNo();
+  listeYaz(l, l.length ? (i < s ? s - 1 : s) % l.length : 0, "Silindi");
+}
+const HATA = "Tarihi 12.10.1995 gibi yaz. 1990–1999 arası olmalı.";
+
+$("birak").onclick = $("seritBirak").onclick = birak;
+$("elleGonder").onclick = async () => { const t = tarihOku($("elle").value); if (!t) return mesaj(HATA, true); if (await gonder(t.iso)) $("elle").value = ""; };
+$("elle").onkeydown = (e) => { if (e.key === "Enter") $("elleGonder").click(); };
+$("siradakiGonder").onclick = () => {
+  const n = ayar.tarihler.length, s = siraNo(), iso = ayar.tarihler[s];
+  yaz({ ...kilitle(iso), "durum/sira": (s + 1) % n }, `${tarihOku(iso).uzun} sahnede`);
+};
+$("ekleForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const t = tarihOku($("ekle").value);
+  if (!t) return mesaj(HATA, true);
+  if (ayar.tarihler.includes(t.iso)) return mesaj("Bu tarih listede var.", true);
+  if (await listeYaz([...ayar.tarihler, t.iso], siraNo(), `${t.uzun} eklendi`)) $("ekle").value = "";
+};
+$("basa").onclick = () => yaz({ "durum/sira": 0 }, "Liste başa sarıldı");
+$("topluKaydet").onclick = () => {
+  const satir = $("toplu").value.split("\n").map((x) => x.trim()).filter(Boolean);
+  const kotu = satir.filter((x) => !tarihOku(x));
+  if (kotu.length) return mesaj(`Düzelt: "${kotu[0]}". ${HATA}`, true); // hatalı satır sessizce atılmaz
+  listeYaz(satir.map((x) => tarihOku(x).iso), 0, `${satir.length} tarih kaydedildi`);
+};
+$("acik").onchange = (e) => yaz({ "ayar/seyirciAcik": e.target.checked }, e.target.checked ? "Seyirciye açıldı" : "Seyirciye kapatıldı");
+document.querySelectorAll("[name=mod]").forEach((r) => { r.onchange = () => yaz({ "ayar/mod": r.value }, "Seçim biçimi değişti"); });
+document.querySelectorAll("[name=sahne]").forEach((r) => { r.onchange = () => yaz({ "ayar/sahne": r.value }, "Sahne değişti"); });
+
+/* karekod ve linkler */
+const adres = seyirciAdresi();
+const q = qrcode(0, "M"); q.addData(adres); q.make();
+$("kod").innerHTML = q.createSvgTag({ scalable: true, margin: 2 });
+$("kodIndir").onclick = () => {
+  const n = q.getModuleCount() + 8, p = Math.ceil(1200 / n), c = el("canvas", { width: n * p, height: n * p }), g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = "#000";
+  for (let y = 0; y < n - 8; y++) for (let x = 0; x < n - 8; x++) if (q.isDark(y, x)) g.fillRect((x + 4) * p, (y + 4) * p, p, p);
+  el("a", { href: c.toDataURL("image/png"), download: "zaman-makinesi-karekod.png" }).click();
+};
+[["Seyirci sayfası", ""], ["Sahne ekranı", "sahne.html"], ["Konsol", "konsol.html"]].forEach(([ad, y]) => {
+  const u = adres + y, ac = u + (DEMO ? "?demo=1" : "");
+  $("linkler").append(el("div", { className: "link" },
+    el("div", {}, el("strong", { textContent: ad }), el("a", { href: ac, target: "_blank", textContent: u })),
+    el("button", { textContent: "Kopyala", onclick: () => navigator.clipboard.writeText(u).then(() => mesaj("Kopyalandı"), () => mesaj("Kopyalanamadı", true)) }),
+    el("button", { textContent: "Aç", onclick: () => open(ac, "_blank") })));
+});
+
+/* giriş */
+$("giris").onsubmit = async (e) => {
+  e.preventDefault(); $("girisHata").textContent = "";
+  try { await depo.girisYap($("sifre").value); $("sifre").value = ""; }
+  catch (h) {
+    console.error(h);
+    $("girisHata").textContent = /network/.test(h.code) ? "İnternet bağlantısı yok." : /too-many/.test(h.code) ? "Çok fazla deneme oldu. Biraz bekle." : /operation-not-allowed|configuration/.test(h.code) ? "Firebase'de giriş henüz açılmamış." : "Şifre yanlış.";
+  }
+};
+$("cikis").onclick = $("cikis2").onclick = () => depo.cikis();
+if (DEMO) $("cikis").hidden = $("cikis2").hidden = true;
+
+let izliyor = false;
+depoAc().then((d) => {
+  depo = d;
+  return d.girisIzle((icerde) => {
+    $("giris").hidden = icerde; $("panel").hidden = !icerde;
+    if (!icerde) return;
+    git();
+    if (izliyor) return;
+    izliyor = true;
+    const kotu = (e) => { console.error(e); $("seritYazi").textContent = "Veriye erişilemiyor: Firebase kuralları ayarlanmamış."; };
+    d.baglantiIzle((b) => { bagli = b; ciz(); });
+    d.ayarIzle((a) => { ayar = a; ciz(); }, kotu);
+    d.durumIzle((x) => { durum = x; ciz(); }, kotu);
+  });
+}).catch((e) => { console.error(e); $("giris").hidden = false; $("girisHata").textContent = "İnternet bağlantısı yok. Sayfayı yenile."; });
+addEventListener("hashchange", ciz);
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "ezmv2": {
+      ".read": true,
+      ".write": true
+    },
+    "ezmv3": {
+      ".read": true,
+      ".write": "auth != null",
+      "durum": {
+        ".write": "auth != null || (data.child('kilitli').val() !== true && newData.child('kilitli').val() === true && root.child('ezmv3/ayar/seyirciAcik').val() !== false)",
+        ".validate": "newData.hasChild('sira') || newData.hasChild('kilitli')",
+        "kilitli": { ".validate": "newData.isBoolean()" },
+        "tarih": { ".validate": "newData.isString() && newData.val().matches(/^199[0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)" },
+        "sira": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10000" },
+        "no": { ".validate": "newData.isString() && newData.val().length < 40" },
+        "$diger": { ".validate": false }
+      }
+    }
+  }
+}
