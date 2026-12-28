@@ -106,6 +106,7 @@ export function ayarDuzelt(a) {
   return {
     mod: ["rastgele", "liste", "sira"].includes(a.mod) ? a.mod : "rastgele",
     tarihler: Object.values(a.tarihler || {}).filter((t) => tarihOku(t)),
+    plan: typeof a.plan === "string" ? a.plan : "",
     seyirciAcik: a.seyirciAcik !== false,
     sahne: ["otomatik", "karekodsuz", "karekod", "afis"].includes(a.sahne) ? a.sahne : "otomatik"
   };
@@ -116,18 +117,36 @@ export function durumDuzelt(d) {
   return { kilitli: Boolean(t), tarih: t ? t.iso : null, sira: Number.isInteger(d.sira) && d.sira >= 0 ? d.sira : 0, no: d.no || null };
 }
 
+// Kip ya da liste her değiştiğinde yeni bir "plan" numarası hem ayara hem durumun no alanına ("plan.seçim") yazılır.
+// Seçim, sunucudaki durumla aynı işlemde denetlenir: telefonun bildiği plan eskiyse (uykudan uyanmış telefon gibi)
+// seçim yapılmaz, yeni ayar gelince tekrar denenir. Böylece hazırlanan sıra bozulamaz.
+const planNo = (no) => (no && no.includes(".") ? no.split(".")[0] : "");
+const secimNo = (no) => (no ? no.slice(no.indexOf(".") + 1) : "");
+/** Aynı seçimi tanımak için; liste düzenlenince değişmez, böylece sahnedeki tarih yeniden dönmez. */
+export const secimKimligi = (durum) => secimNo(durum.no) + durum.tarih;
 const yeniNo = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-/** Kilit açıksa yeni durumu üretir, kilitliyse undefined (işlem iptal). Tarih ve sıra tek işlemde değişir. */
+/** Kilit açıksa yeni durumu üretir; kilitliyse ya da ayar eskiyse undefined (işlem iptal). Tarih ve sıra tek işlemde değişir. */
 function secim(eski, ayar, no) {
   const d = durumDuzelt(eski);
-  if (d.kilitli) return undefined;
+  if (d.kilitli || planNo(d.no) !== ayar.plan) return undefined;
   const n = ayar.tarihler.length;
   let tarih, sira = d.sira;
   if (ayar.mod === "liste" && n) tarih = ayar.tarihler[Math.floor(Math.random() * n)];
   else if (ayar.mod === "sira" && n) { tarih = ayar.tarihler[sira % n]; sira = (sira % n + 1) % n; }
   else tarih = rastgeleTarih();
-  return { kilitli: true, tarih, sira, no };
+  return { kilitli: true, tarih, sira, no: ayar.plan ? `${ayar.plan}.${no}` : no };
+}
+
+/** islem(sec) → sunucudaki son durum. Ayar eskiyse yenisini bekleyip yeniden dener. */
+async function secimYap(ayarAl, islem) {
+  const no = yeniNo();
+  for (let i = 0; i < 20; i++) {
+    const d = durumDuzelt(await islem((e) => secim(e, ayarAl(), no)));
+    if (d.kilitli) return;
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  throw new Error("ayar güncellenemedi");
 }
 
 async function firebaseDepo() {
@@ -144,7 +163,7 @@ async function firebaseDepo() {
     durumIzle: (f, h) => D.onValue(yol("durum"), (s) => f(durumDuzelt(s.val())), h),
     ayarIzle: (f, h) => D.onValue(yol("ayar"), (s) => f(ayarDuzelt(s.val())), h),
     baglantiIzle: (f) => D.onValue(D.ref(db, ".info/connected"), (s) => f(Boolean(s.val()))),
-    sec: async (ayar) => { const no = yeniNo(); await D.runTransaction(yol("durum"), (e) => secim(e, ayar, no), { applyLocally: false }); },
+    sec: (ayarAl) => secimYap(ayarAl, async (f) => (await D.runTransaction(yol("durum"), f, { applyLocally: false })).snapshot.val()),
     yaz: (degisen) => D.update(yol(""), degisen),
     girisIzle: async (f) => { const { M, auth } = await giris(); M.onAuthStateChanged(auth, (u) => f(Boolean(u))); },
     girisYap: async (sifre) => { const { M, auth } = await giris(); await M.signInWithEmailAndPassword(auth, KONSOL_KULLANICI, sifre); },
@@ -167,7 +186,7 @@ function demoDepo() {
     durumIzle: izle((v) => durumDuzelt(v.durum)),
     ayarIzle: izle((v) => ayarDuzelt(v.ayar)),
     baglantiIzle: (f) => f(true),
-    sec: async (ayar) => { const v = oku(), y = secim(v.durum, ayar, yeniNo()); if (y) kaydet({ ...v, durum: y }); },
+    sec: (ayarAl) => secimYap(ayarAl, async (f) => { const v = oku(), y = f(v.durum); if (y) kaydet({ ...v, durum: y }); return y || v.durum; }),
     yaz: async (degisen) => {
       const v = oku();
       for (const [p, deger] of Object.entries(degisen)) { const [a, b] = p.split("/"); v[a] = { ...v[a], [b]: deger }; }
@@ -178,8 +197,14 @@ function demoDepo() {
 }
 
 export const depoAc = () => (DEMO ? Promise.resolve(demoDepo()) : firebaseDepo());
-export const kilitle = (iso) => ({ "durum/kilitli": true, "durum/tarih": iso, "durum/no": yeniNo() });
-export const serbest = () => ({ "durum/kilitli": false, "durum/tarih": null, "durum/no": null });
+const onEk = (durum) => { const p = planNo(durum && durum.no); return p ? p + "." : ""; };
+export const kilitle = (iso, durum) => ({ "durum/kilitli": true, "durum/tarih": iso, "durum/no": onEk(durum) + yeniNo() });
+export const serbest = (durum) => ({ "durum/kilitli": false, "durum/tarih": null, "durum/no": onEk(durum) || null });
+/** Kip veya liste değişikliğine yeni plan numarası ekler. */
+export function planla(degisen, durum) {
+  const p = yeniNo();
+  return { ...degisen, "ayar/plan": p, "durum/no": `${p}.${secimNo(durum && durum.no)}` };
+}
 
 /** Çarkları döndürür; gün → ay → yıl → haftanın günü sırasıyla durur. Telefon ve sahne aynı süreyi kullanır. İptal işlevi döner. */
 export function carkDondur({ gun, ay, yil, haftaGunu }, t, bitti) {

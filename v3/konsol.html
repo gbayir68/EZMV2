@@ -123,6 +123,7 @@ textarea { min-height: 150px; margin: 8px 0 10px; }
       <p class="alt">Şu anda sahne ekranında görünen.</p>
       <div class="onizle"><iframe title="Sahne ekranı önizlemesi" tabindex="-1"></iframe></div>
       <button class="birak" id="birak">SERBEST BIRAK</button>
+      <p id="gelecek" style="margin-top:14px"></p>
       <h2>Kendin bir tarih gönder</h2>
       <div class="satir"><input id="elle" inputmode="numeric" autocomplete="off" placeholder="121095" aria-label="Gönderilecek tarih"><button class="ana" id="elleGonder">Sahneye gönder</button></div>
       <h2>Listeden sıradaki</h2>
@@ -150,8 +151,8 @@ textarea { min-height: 150px; margin: 8px 0 10px; }
       <label class="secenek"><input type="checkbox" id="acik"><span><strong>Seyirci tarih seçebilsin</strong><small>Kapatınca telefonlarda "Zaman makinesi birazdan açılacak" yazar.</small></span></label>
       <h2>"Tarihe Git"e basılınca</h2>
       <label class="secenek"><input type="radio" name="mod" value="rastgele"><span><strong>Tamamen rastgele</strong><small>1990–1999 arasından herhangi bir gün gelir.</small></span></label>
-      <label class="secenek"><input type="radio" name="mod" value="liste"><span><strong>Listemden rastgele</strong><small>Tarihler bölümündeki listeden biri gelir.</small></span></label>
-      <label class="secenek"><input type="radio" name="mod" value="sira"><span><strong>Listemden sırayla</strong><small>Listeyi yukarıdan aşağı izler, bitince başa döner.</small></span></label>
+      <label class="secenek"><input type="radio" name="mod" value="liste"><span><strong>Listemden rastgele</strong><small>Senaryo için değil: listedeki tarihler karışık gelir.</small></span></label>
+      <label class="secenek"><input type="radio" name="mod" value="sira"><span><strong>Listemden sırayla</strong><small>Senaryo için bunu seç. Kim basarsa bassın listedeki sıra gelir, bitince başa döner.</small></span></label>
       <p id="modUyari" style="color:var(--sari)" hidden>Listen boş. Tarih ekleyene kadar rastgele tarih gelir.</p>
     </section>
 
@@ -180,7 +181,7 @@ textarea { min-height: 150px; margin: 8px 0 10px; }
 <div id="mesaj" role="status"></div>
 
 <script type="module">
-import { depoAc, tarihOku, tarihKutusu, kilitle, serbest, seyirciAdresi, DEMO } from "./ortak.js";
+import { depoAc, tarihOku, tarihKutusu, kilitle, serbest, planla, seyirciAdresi, DEMO } from "./ortak.js";
 import qrcode from "./karekod.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -241,6 +242,10 @@ function ciz() {
   $("siradaki").textContent = sirada ? `${sirada.uzun}, ${sirada.haftaGunu} (${s + 1}/${n})` : "Listen boş.";
   $("siradakiGonder").disabled = !n;
 
+  const sirali = ayar.mod === "sira" && sirada;
+  $("gelecek").replaceChildren(...(sirali ? ["Seyirci basınca gelecek: ", el("span", { className: "tarih", style: "color:var(--sari)", textContent: `${sirada.uzun} (${s + 1}/${n})` })]
+    : [`Seyirci basınca gelecek: ${ayar.mod === "liste" && n ? "listeden karışık" : "rastgele bir gün"}. Hazırladığın sıra şu an devrede değil.`]));
+
   $("listeOzet").textContent = n ? `${n} tarih var. Sırayla modunda yukarıdan aşağı gelirler.` : "Gösteride kullanmak istediğin tarihleri ekle.";
   $("basa").hidden = !n;
   $("liste").replaceChildren(...(n ? ayar.tarihler.map((iso, i) => {
@@ -262,9 +267,9 @@ function ciz() {
   $("modUyari").hidden = n > 0 || ayar.mod === "rastgele";
 }
 
-const gonder = (iso) => yaz(kilitle(iso), `${tarihOku(iso).uzun} sahnede`);
-const birak = () => yaz(serbest(), "Serbest bırakıldı");
-const listeYaz = (liste, sira, m) => yaz({ "ayar/tarihler": liste, "durum/sira": sira }, m);
+const gonder = (iso) => yaz(kilitle(iso, durum), `${tarihOku(iso).uzun} sahnede`);
+const birak = () => yaz(serbest(durum), "Serbest bırakıldı");
+const listeYaz = (liste, sira, m) => yaz(planla({ "ayar/tarihler": liste, "durum/sira": sira }, durum), m);
 function tasi(i, j) { const l = [...ayar.tarihler]; [l[i], l[j]] = [l[j], l[i]]; listeYaz(l, siraNo(), "Sıra değişti"); }
 function sil(i) {
   const l = ayar.tarihler.filter((_, k) => k !== i), s = siraNo();
@@ -279,7 +284,7 @@ $("elleGonder").onclick = async () => { const t = tarihOku($("elle").value); if 
 $("elle").onkeydown = (e) => { if (e.key === "Enter") $("elleGonder").click(); };
 $("siradakiGonder").onclick = () => {
   const n = ayar.tarihler.length, s = siraNo(), iso = ayar.tarihler[s];
-  yaz({ ...kilitle(iso), "durum/sira": (s + 1) % n }, `${tarihOku(iso).uzun} sahnede`);
+  yaz({ ...kilitle(iso, durum), "durum/sira": (s + 1) % n }, `${tarihOku(iso).uzun} sahnede`);
 };
 async function listeyeEkle() {
   const k = $("ekle"), v = k.value, t = tarihOku(v);
@@ -298,7 +303,7 @@ $("topluKaydet").onclick = () => {
   listeYaz(satir.map((x) => tarihOku(x).iso), 0, `${satir.length} tarih kaydedildi`);
 };
 $("acik").onchange = (e) => yaz({ "ayar/seyirciAcik": e.target.checked }, e.target.checked ? "Seyirciye açıldı" : "Seyirciye kapatıldı");
-document.querySelectorAll("[name=mod]").forEach((r) => { r.onchange = () => yaz({ "ayar/mod": r.value }, "Seçim biçimi değişti"); });
+document.querySelectorAll("[name=mod]").forEach((r) => { r.onchange = () => yaz(planla({ "ayar/mod": r.value }, durum), "Seçim biçimi değişti"); });
 document.querySelectorAll("[name=sahne]").forEach((r) => { r.onchange = () => yaz({ "ayar/sahne": r.value }, "Sahne değişti"); });
 
 /* karekod ve linkler */

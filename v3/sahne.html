@@ -59,7 +59,7 @@ body { width: 100vw; height: 100vh; overflow: hidden; color: #fff; font-family: 
 <button id="tam">Tam ekran</button>
 <div id="kopuk"></div>
 <script type="module">
-import { depoAc, tarihOku, carkDondur, seyirciAdresi } from "./ortak.js";
+import { depoAc, tarihOku, carkDondur, seyirciAdresi, secimKimligi } from "./ortak.js";
 import qrcode from "./karekod.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -81,7 +81,7 @@ function ciz() {
   document.body.classList.toggle("yalniz", ayar.sahne === "afis");
   const t = durum.kilitli ? tarihOku(durum.tarih) : null;
   if (t && (ayar.sahne === "otomatik" || ayar.sahne === "karekodsuz")) {
-    const kimlik = (durum.no || "") + t.iso;
+    const kimlik = secimKimligi(durum);
     if (gosterilen !== kimlik) {
       if (durdur) durdur();
       gosterilen = kimlik;

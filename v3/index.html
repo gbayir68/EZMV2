@@ -214,7 +214,7 @@
         <div class="period-tag">01.01.1990 – 31.12.1999</div>
     </div>
     <script type="module">
-        import { depoAc, tarihOku, carkDondur } from "./ortak.js";
+        import { depoAc, tarihOku, carkDondur, secimKimligi } from "./ortak.js";
 
         const git = document.getElementById("git"), kutu = document.getElementById("kutu");
         let depo, durum, ayar, bagli = false, gecikti = false, hata = false, basildi = false, donuyor = false;
@@ -250,7 +250,7 @@
 
         function ciz() {
             const t = durum && durum.kilitli ? tarihOku(durum.tarih) : null;
-            const kimlik = t ? (durum.no || "") + t.iso : null;
+            const kimlik = t ? secimKimligi(durum) : null;
             git.disabled = true;
             if (t) {
                 basildi = false;
@@ -275,7 +275,7 @@
         git.onclick = async () => {
             if (git.disabled) return;
             basildi = true; ciz();
-            try { await depo.sec(ayar); } catch (e) { console.error(e); hata = !durum.kilitli; }
+            try { await depo.sec(() => ayar); } catch (e) { console.error(e); hata = !durum.kilitli; }
             basildi = false;
             if (!donuyor) ciz();
         };
