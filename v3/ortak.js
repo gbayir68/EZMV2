@@ -45,9 +45,9 @@ export function tarihOku(metin) {
 
 /**
  * Tarih kutusu: rakam yazıldıkça gün, ay adı ve yıla çevirir. 12101995 → "12 Ekim 1995", 4798 → "4 Temmuz 1998".
- * Nokta ve bölü yazılsa da olur. Harfle yazmaya başlanırsa karışmaz.
+ * Nokta ve bölü yazılsa da olur. Harfle yazmaya başlanırsa karışmaz. Son rakam yazılınca tamam() çağrılır.
  */
-export function tarihKutusu(kutu) {
+export function tarihKutusu(kutu, tamam) {
   let once = ""; // GGAAYYYY rakamları
   const goster = (r) => {
     const g = r.slice(0, 2), a = r.slice(2, 4), y = r.slice(4);
@@ -87,9 +87,11 @@ export function tarihKutusu(kutu) {
         }
       }
     }
+    const bitti = r.length === 8 && r !== once;
     once = r;
     kutu.value = goster(r);
     kutu.setSelectionRange(kutu.value.length, kutu.value.length);
+    if (bitti && tamam) tamam();
   });
 }
 
