@@ -24,9 +24,11 @@ body { width: 100vw; height: 100vh; overflow: hidden; color: #fff; font-family: 
 .cagri { font-weight: 900; font-size: calc(var(--b) * 4.4); color: #ffd000; line-height: 1.15; }
 .aciklama { font-weight: 500; font-size: calc(var(--b) * 2.1); color: #e4deea; margin-top: calc(var(--b) * .8); }
 
-.carklar { display: flex; justify-content: center; align-items: baseline; gap: calc(var(--b) * 1.6); font-weight: 900; font-size: calc(var(--b) * 8.2); line-height: 1.1; white-space: nowrap; text-shadow: 0 0 calc(var(--b) * 2.5) rgba(255,208,0,.28); }
+.carklar { font-family: 'Orbitron', 'Roboto', sans-serif; font-weight: 900; font-size: calc(var(--b) * 6); line-height: 1.15; white-space: nowrap; text-shadow: 0 0 calc(var(--b) * 2.5) rgba(255,208,0,.28); }
+.carklar #gun { margin-right: .35em; }
+.carklar #yil { display: block; font-size: 2.1em; }
 .donuyor { color: #ffd000; }
-.haftagunu { font-weight: 700; font-size: calc(var(--b) * 6); color: #00ff66; min-height: 1.2em; margin-top: calc(var(--b) * 1.5); opacity: 0; transform: scale(.85); transition: opacity .3s ease, transform .3s ease; text-shadow: 0 0 calc(var(--b) * 2) rgba(0,255,102,.35); }
+.haftagunu { font-family: 'Orbitron', 'Roboto', sans-serif; font-weight: 900; font-size: calc(var(--b) * 5); color: #00ff66; min-height: 1.2em; margin-top: calc(var(--b) * 1.5); opacity: 0; transform: scale(.85); transition: opacity .3s ease, transform .3s ease; text-shadow: 0 0 calc(var(--b) * 2) rgba(0,255,102,.35); }
 .haftagunu.gorunur { opacity: 1; transform: none; }
 
 .yalniz .sahne { grid-template-columns: 1fr; justify-items: center; }

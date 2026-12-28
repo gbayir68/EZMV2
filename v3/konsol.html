@@ -60,11 +60,13 @@ h2 { font-size: 1.05rem; font-weight: 700; margin: 30px 0 10px; }
 .secenek strong { display: block; font-weight: 700; }
 .secenek small { color: var(--soluk); font-size: .92rem; }
 
+/* tarihler, seyirci sayfasındaki fontla yazılır */
+.tarih, #elle, #ekle, #toplu { font-family: 'Orbitron', 'Roboto', sans-serif; font-weight: 700; font-size: .95rem; }
+
 /* tarih listesi */
 #liste { list-style: none; border-top: 1px solid var(--cizgi); }
 #liste li { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--cizgi); }
 #liste .no { color: var(--soluk); text-align: right; font-variant-numeric: tabular-nums; }
-#liste .t { font-weight: 500; }
 #liste .t small { color: var(--soluk); margin-left: 6px; font-size: .92rem; }
 #liste .sirada { color: var(--sari); font-weight: 700; font-size: .85rem; margin-left: 8px; white-space: nowrap; }
 #liste .is { display: flex; gap: 6px; }
@@ -124,7 +126,7 @@ textarea { min-height: 150px; margin: 8px 0 10px; }
       <h2>Kendin bir tarih gönder</h2>
       <div class="satir"><input id="elle" inputmode="numeric" placeholder="12.10.1995" aria-label="Gönderilecek tarih"><button class="ana" id="elleGonder">Sahneye gönder</button></div>
       <h2>Listeden sıradaki</h2>
-      <div class="satir" style="align-items:center"><span id="siradaki" style="flex:1"></span><button id="siradakiGonder">Sahneye gönder</button></div>
+      <div class="satir" style="align-items:center"><span id="siradaki" class="tarih" style="flex:1"></span><button id="siradakiGonder">Sahneye gönder</button></div>
     </section>
 
     <section id="b-tarihler" hidden>
@@ -227,7 +229,8 @@ function ciz() {
   if (!durum || !ayar) return;
   const t = durum.kilitli ? tarihOku(durum.tarih) : null;
   $("serit").classList.toggle("kilitli", Boolean(t) || !bagli);
-  $("seritYazi").textContent = !bagli ? "Bağlantı yok" : t ? `Kilitli: ${t.uzun}, ${t.haftaGunu}` : ayar.seyirciAcik ? "Serbest, seyirci bekleniyor" : "Seyirciye kapalı";
+  $("seritYazi").className = bagli && t ? "tarih" : "";
+  $("seritYazi").textContent = !bagli ? "Bağlantı yok" : t ? `${t.uzun}, ${t.haftaGunu}` : ayar.seyirciAcik ? "Serbest, seyirci bekleniyor" : "Seyirciye kapalı";
   $("seritBirak").hidden = !t || (location.hash || "#canli") === "#canli";
   $("birak").disabled = !t;
   $("birak").textContent = t ? "SERBEST BIRAK" : "ZATEN SERBEST";
@@ -241,7 +244,7 @@ function ciz() {
   $("basa").hidden = !n;
   $("liste").replaceChildren(...(n ? ayar.tarihler.map((iso, i) => {
     const x = tarihOku(iso);
-    const ad = el("span", { className: "t" }, x.uzun, el("small", { textContent: x.haftaGunu }));
+    const ad = el("span", { className: "t tarih" }, x.uzun, el("small", { textContent: x.haftaGunu }));
     if (i === s) ad.append(el("span", { className: "sirada", textContent: "Sırada" }));
     const dugme = (yazi, etiket, is, ek = {}) => { const b = el("button", { textContent: yazi, onclick: is, ...ek }); b.setAttribute("aria-label", `${x.uzun}: ${etiket}`); b.title = etiket; return b; };
     return el("li", {}, el("span", { className: "no", textContent: i + 1 }), ad, el("span", { className: "is" },
