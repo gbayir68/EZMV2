@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Zaman Makinesi Menü</title>
+<meta name="theme-color" content="#12060a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZM Menü">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="menu.webmanifest">
+<link rel="apple-touch-icon" href="menu-ikon-180.png">
+<link rel="icon" href="menu-ikon-192.png">
+<link rel="stylesheet" href="font.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { min-height: 100%; background: #12060a radial-gradient(circle at 50% 0, #48110f 0%, #1a080c 50%, #08050a 100%) no-repeat fixed; }
+body { min-height: 100vh; min-height: 100dvh; color: #fff; font-family: 'Roboto', sans-serif;
+  padding: calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 20px);
+  display: grid; grid-template-rows: auto 1fr; gap: 20px; max-width: 760px; margin: 0 auto; }
+header { display: flex; align-items: center; gap: 16px; }
+header img { height: clamp(92px, 17vh, 190px); aspect-ratio: 896/1184; border-radius: 10px; }
+h1 { font: 900 clamp(1.25rem, 5.6vw, 2.3rem)/1.25 'Orbitron', sans-serif; color: #ffd000; }
+nav { display: grid; grid-auto-rows: 1fr; gap: 14px; min-height: 0; }
+a { display: grid; grid-template-columns: clamp(96px, 30%, 190px) 1fr; align-items: stretch; min-height: 96px; border-radius: 22px; overflow: hidden; color: #fff; background: #21121a; box-shadow: 0 10px 26px rgba(0,0,0,.45); text-decoration: none; transition: transform .1s; }
+a:active { transform: scale(.98); }
+a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+a i { display: grid; place-items: center; background: var(--z); color: var(--y); }
+a svg { width: 50%; max-width: 78px; max-height: 70%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+a > span { align-self: center; padding: 10px 20px; }
+a b { display: block; font: 900 clamp(1.5rem, 7.2vw, 2.8rem)/1.2 'Orbitron', sans-serif; }
+a span span { display: block; margin-top: 5px; font-size: clamp(1rem, 4.2vw, 1.4rem); color: #d3c5cb; }
+.konsol { --z: #ffd000; --y: #1c1500; }
+.sahne { --z: #d32525; --y: #fff; }
+.seyirci { --z: #1fd46a; --y: #03210f; }
+
+/* yatay telefon ve bilgisayar: afiş solda, düğmeler sağda */
+@media (orientation: landscape) {
+  body { max-width: 1200px; grid-template: 1fr / minmax(170px, 34%) 1fr; gap: 28px; align-items: center; }
+  header { flex-direction: column; text-align: center; gap: 12px; }
+  header img { height: min(60vh, 520px); }
+  h1 { font-size: clamp(.95rem, 2.1vw, 1.7rem); }
+  nav { height: min(100%, 620px); gap: 12px; }
+  a { min-height: 76px; grid-template-columns: clamp(96px, 26%, 200px) 1fr; }
+  a b { font-size: clamp(1.4rem, 3.4vw, 2.6rem); }
+  a span span { font-size: clamp(.95rem, 1.7vw, 1.3rem); margin-top: 3px; }
+}
+</style>
+</head>
+<body>
+<header><img src="afis.jpg" alt=""><h1>Emrah'la Zaman Makinesi</h1></header>
+<nav>
+  <a class="konsol" href="konsol.html?menu=1"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v7M5 14v7M12 3v3M12 10v11M19 3v10M19 17v4M2.5 12h5M9.5 8h5M16.5 15h5"/></svg></i><span><b>Konsol</b><span>Tarihler ve kilit</span></span></a>
+  <a class="sahne" href="sahne.html?menu=1"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="1.5"/><path d="M12 17v4M8 21h8"/></svg></i><span><b>Sahne</b><span>Perdedeki ekran</span></span></a>
+  <a class="seyirci" href="./?menu=1"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2" width="11" height="20" rx="2.2"/><path d="M11 18.5h2"/></svg></i><span><b>Seyirci</b><span>Telefondaki sayfa</span></span></a>
+</nav>
+</body>
+</html>

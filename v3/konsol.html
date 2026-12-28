@@ -94,6 +94,9 @@ textarea { min-height: 150px; margin: 8px 0 10px; }
   #liste .is { grid-column: 2; }
   #liste .is .gonder { flex: 1; }
 }
+/* menüden açıldıysa düğmeye yer aç */
+.menuden main, .menuden nav { padding-top: calc(env(safe-area-inset-top) + 68px); }
+@media (max-width: 760px) { .menuden nav { padding-top: 6px; } .menuden #serit { top: calc(env(safe-area-inset-top) + 62px); } }
 </style>
 </head>
 <body>
@@ -180,6 +183,7 @@ textarea { min-height: 150px; margin: 8px 0 10px; }
 </div>
 <div id="mesaj" role="status"></div>
 
+<script src="menu-donus.js"></script>
 <script type="module">
 import { depoAc, tarihOku, tarihKutusu, kilitle, serbest, planla, seyirciAdresi, DEMO } from "./ortak.js";
 import qrcode from "./karekod.mjs";

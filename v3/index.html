@@ -198,6 +198,7 @@
             white-space: nowrap;
         }
     
+        .menuden body { padding-top: calc(env(safe-area-inset-top) + 64px); }
         .info-note.uyari { color: #ff8a80; white-space: normal; }
         .tekrar { background: none; border: 1px solid rgba(255,208,0,.5); color: #ffd000; border-radius: 10px; padding: 9px 18px; font: 600 13px 'Montserrat', sans-serif; cursor: pointer; }
     </style>
@@ -213,6 +214,7 @@
         <div id="kutu" class="info-box" aria-live="polite"><div class="info-note">Bağlantı kuruluyor...</div></div>
         <div class="period-tag">01.01.1990 – 31.12.1999</div>
     </div>
+    <script src="menu-donus.js"></script>
     <script type="module">
         import { depoAc, tarihOku, carkDondur, secimKimligi } from "./ortak.js";
 
