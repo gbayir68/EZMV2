@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>EMRAH'LA ZAMAN MAKİNESİ</title>
     <meta name="theme-color" content="#180608">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -198,9 +198,38 @@
             white-space: nowrap;
         }
     
-        .menuden body { padding-top: calc(env(safe-area-inset-top) + 64px); }
         .info-note.uyari { color: #ff8a80; white-space: normal; }
         .tekrar { background: none; border: 1px solid rgba(255,208,0,.5); color: #ffd000; border-radius: 10px; padding: 9px 18px; font: 600 13px 'Montserrat', sans-serif; cursor: pointer; }
+
+        /* Kart her telefonda ekranı doldurur: yazılar ekrana göre büyür, kalan yeri afiş alır. */
+        :root { --u: min(1vw, .56vh); }
+        html { background: #09060c; }
+        body {
+            height: 100vh; height: 100dvh; min-height: 0; align-items: stretch;
+            padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px);
+        }
+        .menuden body { padding-top: calc(env(safe-area-inset-top) + 58px); }
+        .phone-panel { width: 100%; max-width: 74vh; min-height: 0; padding: calc(var(--u) * 4); gap: calc(var(--u) * 3.4); }
+        .poster-frame { flex: 1 1 0; height: auto; min-height: 0; }
+        .poster-frame img { height: 100%; }
+        .header-texts, .go-btn, .info-box, .period-tag { flex: none; }
+        .show-title { font-size: calc(var(--u) * 4.85); }
+        .show-sub { font-size: calc(var(--u) * 3.7); }
+        .go-btn { height: max(52px, calc(var(--u) * 17)); font-size: calc(var(--u) * 6); }
+        .info-box { min-height: calc(var(--u) * 32); gap: calc(var(--u) * 2.2); }
+        .info-note { font-size: max(12px, calc(var(--u) * 3.5)); }
+        .slot-row { grid-template-columns: 20fr 38fr 26fr; }
+        .slot-reel { font-size: calc(var(--u) * 4.5); padding: calc(var(--u) * 2.1) 2px; }
+        .info-day { font-size: calc(var(--u) * 5.6); min-height: 1.25em; }
+        .period-tag { font-size: max(11px, calc(var(--u) * 3.1)); }
+
+        /* yan çevrilen telefon: afiş solda, düğme sağda */
+        @media (orientation: landscape) {
+            :root { --u: min(.52vw, 1.05vh); }
+            .phone-panel { max-width: 175vh; display: grid; grid-template-columns: 2fr 3fr; grid-template-rows: 1fr auto auto auto auto 1fr; column-gap: calc(var(--u) * 5); }
+            .poster-frame { grid-row: 1 / -1; height: 100%; }
+            .header-texts { grid-row: 2; } .go-btn { grid-row: 3; } .info-box { grid-row: 4; } .period-tag { grid-row: 5; text-align: center; }
+        }
     </style>
 </head>
 <body>
